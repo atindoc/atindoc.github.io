@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">BLOG POP</title>
+  <desc id="desc">一张彩色博客稿纸与铅笔组成的孟菲斯风格应用图标</desc>
+  <rect x="18" y="18" width="476" height="476" rx="92" fill="#feca57" stroke="#000" stroke-width="20"/>
+  <circle cx="92" cy="102" r="42" fill="#48dbfb" stroke="#000" stroke-width="16"/>
+  <path d="M404 70v88h88" fill="#ff9ff3" stroke="#000" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="96" y="88" width="310" height="336" fill="#000" transform="translate(16 16)"/>
+  <path d="M96 88h238l72 72v264H96Z" fill="#fdf6e3" stroke="#000" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M334 88v72h72" fill="#ff9ff3" stroke="#000" stroke-width="18" stroke-linejoin="round"/>
+  <rect x="136" y="142" width="126" height="38" fill="#ff6b6b" stroke="#000" stroke-width="12"/>
+  <path d="M136 228h196M136 278h156M136 328h116" fill="none" stroke="#000" stroke-width="18" stroke-linecap="square"/>
+  <g transform="rotate(-42 350 354)">
+    <path d="M332 245h42v174h-42Z" fill="#1dd1a1" stroke="#000" stroke-width="14"/>
+    <path d="m332 245 21-42 21 42Z" fill="#fdf6e3" stroke="#000" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M332 419h42v34h-42Z" fill="#ff6b6b" stroke="#000" stroke-width="14"/>
+  </g>
+</svg>

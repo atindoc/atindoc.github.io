@@ -1,0 +1,550 @@
+#!/usr/bin/env python3
+"""Blog Studio: a small localhost-only UI for the blog maintenance scripts."""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import html
+import json
+import mimetypes
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+
+ROOT = Path(__file__).resolve().parent.parent
+COVERS = ROOT / "static" / "img" / "cover-library"
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("BLOG_STUDIO_PORT", "8790"))
+MAX_UPLOAD = 12 * 1024 * 1024
+IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
+PUBLISH_LOCK = threading.Lock()
+SERVER = None
+CLIENT_LOCK = threading.Lock()
+CLIENT_LAST_SEEN = 0.0
+CLIENT_CLOSE_AT = 0.0
+
+
+def run(command: list[str], timeout: int = 120) -> dict:
+    try:
+        result = subprocess.run(
+            command, cwd=ROOT, capture_output=True, text=True, timeout=timeout
+        )
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "操作超时，请在终端检查运行状态。"}
+    output = (result.stdout + result.stderr).strip()
+    return {
+        "ok": result.returncode == 0,
+        "output": output,
+        "error": None if result.returncode == 0 else (output or "操作失败"),
+    }
+
+
+def safe_name(name: str) -> str:
+    stem = Path(name).stem.strip() or "cover"
+    stem = re.sub(r"[^\w\-\u4e00-\u9fff]+", "-", stem, flags=re.UNICODE).strip("-")
+    return stem[:80] or "cover"
+
+
+def cover_items() -> list[dict]:
+    COVERS.mkdir(parents=True, exist_ok=True)
+    items = []
+    for path in sorted(COVERS.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTS:
+            items.append({
+                "name": path.name,
+                "url": "/media/" + path.name,
+                "size": path.stat().st_size,
+            })
+    return items
+
+
+def add_cover(payload: dict) -> dict:
+    data, ext = decode_image(str(payload.get("data", "")))
+    COVERS.mkdir(parents=True, exist_ok=True)
+    digest = hashlib.sha256(data).hexdigest()[:8]
+    target = COVERS / f"{safe_name(payload.get('name', 'cover'))}-{digest}{ext}"
+    target.write_bytes(data)
+    return {"name": target.name, "url": "/media/" + target.name, "size": len(data)}
+
+
+def decode_image(raw: str) -> tuple[bytes, str]:
+    match = re.fullmatch(r"data:(image/[\w.+-]+);base64,(.+)", raw, re.S)
+    if not match:
+        raise ValueError("请选择有效的图片文件")
+    data = base64.b64decode(match.group(2), validate=True)
+    if not data or len(data) > MAX_UPLOAD:
+        raise ValueError("图片不能为空，且大小不能超过 12 MB")
+    mime = match.group(1).lower()
+    ext = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp",
+           "image/gif": ".gif", "image/avif": ".avif"}.get(mime)
+    if not ext:
+        raise ValueError("仅支持 JPG、PNG、WEBP、GIF 或 AVIF")
+    return data, ext
+
+
+def remove_cover(name: str) -> None:
+    target = (COVERS / Path(name).name).resolve()
+    if target.parent != COVERS.resolve() or not target.is_file():
+        raise ValueError("封面资源不存在")
+    target.unlink()
+
+
+def touch_cover(name: str) -> None:
+    target = (COVERS / Path(name).name).resolve()
+    if target.parent != COVERS.resolve() or not target.is_file():
+        raise ValueError("封面资源不存在")
+    target.touch()
+
+
+def import_existing_covers() -> int:
+    COVERS.mkdir(parents=True, exist_ok=True)
+    known = {hashlib.sha256(p.read_bytes()).hexdigest() for p in COVERS.iterdir() if p.is_file()}
+    count = 0
+    for path in (ROOT / "content" / "posts").rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in IMAGE_EXTS:
+            continue
+        if "cover" not in path.stem.lower() and path.name.lower() not in {"lc.jpg", "go.png"}:
+            continue
+        data = path.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if digest in known:
+            continue
+        target = COVERS / f"{safe_name(path.parent.name)}-{digest[:8]}{path.suffix.lower()}"
+        shutil.copy2(path, target)
+        known.add(digest)
+        count += 1
+    return count
+
+
+def locate_created_markdown(output: str) -> Path | None:
+    matches = re.findall(r"(?:已创建:\s*)?([^\n]+\.md)", output)
+    for value in reversed(matches):
+        candidate = (ROOT / value.strip()).resolve()
+        if candidate.is_file() and str(candidate).startswith(str(ROOT.resolve())):
+            return candidate
+    return None
+
+
+def apply_cover(md: Path, cover_name: str, title: str) -> None:
+    source = (COVERS / Path(cover_name).name).resolve()
+    if not source.is_file() or source.parent != COVERS.resolve():
+        raise ValueError("所选封面不存在")
+    target = md.parent / ("cover" + source.suffix.lower())
+    shutil.copy2(source, target)
+    text = md.read_text(encoding="utf-8")
+    cover_block = f'cover:\n  image: "{target.name}"\n  alt: "{title} 封面"'
+    if re.search(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", text):
+        text = re.sub(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", cover_block + "\n", text, count=1)
+    else:
+        end = text.find("\n---", 3)
+        if end < 0:
+            raise ValueError("新文章 front matter 格式异常")
+        text = text[:end] + "\n" + cover_block + text[end:]
+    md.write_text(text, encoding="utf-8")
+
+
+def apply_inline_cover(md: Path, raw: str, title: str) -> None:
+    data, ext = decode_image(raw)
+    target = md.parent / ("cover" + ext)
+    target.write_bytes(data)
+    text = md.read_text(encoding="utf-8")
+    cover_block = f'cover:\n  image: "{target.name}"\n  alt: "{title} 封面"'
+    if re.search(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", text):
+        text = re.sub(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", cover_block + "\n", text, count=1)
+    else:
+        end = text.find("\n---", 3)
+        if end < 0:
+            raise ValueError("新文章 front matter 格式异常")
+        text = text[:end] + "\n" + cover_block + text[end:]
+    md.write_text(text, encoding="utf-8")
+
+
+def create_post(payload: dict) -> dict:
+    title = str(payload.get("title", "")).strip()
+    category = str(payload.get("category", "essay")).strip()
+    collection = str(payload.get("collection", "")).strip()
+    if not title or not category:
+        raise ValueError("标题和分类不能为空")
+    if category.lower() in {"book", "movie", "cs"} and not collection:
+        raise ValueError("该分类需要选择或输入所属书、电影或专题")
+    args = [str(ROOT / "sh" / "new.sh"), title, category]
+    if collection:
+        args.append(collection)
+    result = run(args)
+    md = locate_created_markdown(result["output"]) if result["ok"] else None
+    if md:
+        result["file"] = str(md.relative_to(ROOT))
+    if result["ok"] and payload.get("coverData"):
+        if not md:
+            result = {"ok": False, "error": "文章已创建，但没有定位到 Markdown，封面未写入。", "output": result["output"]}
+        else:
+            apply_inline_cover(md, str(payload["coverData"]), title)
+            result["output"] += "\n已使用本次粘贴的封面（未加入封面库）"
+    elif result["ok"] and payload.get("cover"):
+        if not md:
+            result = {"ok": False, "error": "文章已创建，但没有定位到 Markdown，封面未写入。", "output": result["output"]}
+        else:
+            apply_cover(md, str(payload["cover"]), title)
+            result["output"] += f"\n已选用封面: {payload['cover']}"
+    return result
+
+
+def open_editor(payload: dict) -> dict:
+    value = str(payload.get("file", "")).strip()
+    target = (ROOT / value).resolve()
+    content = (ROOT / "content").resolve()
+    if not target.is_file() or content not in target.parents or target.suffix.lower() != ".md":
+        raise ValueError("只能打开博客 content 目录中的 Markdown 文件")
+    editor = os.environ.get("BLOG_EDITOR") or shutil.which("typora") or shutil.which("xdg-open")
+    if not editor:
+        raise ValueError("没有找到 Typora，请安装 Typora 或设置 BLOG_EDITOR")
+    subprocess.Popen([editor, str(target)], stdout=subprocess.DEVNULL,
+                     stderr=subprocess.DEVNULL, start_new_session=True)
+    return {"ok": True, "output": f"已在 Typora 中打开：{target.relative_to(ROOT)}"}
+
+
+def client_watchdog() -> None:
+    global CLIENT_CLOSE_AT
+    while True:
+        time.sleep(1)
+        with CLIENT_LOCK:
+            close_at = CLIENT_CLOSE_AT
+            last_seen = CLIENT_LAST_SEEN
+        # pagehide 后留出刷新重连时间；异常退出则在十分钟无心跳后回收。
+        should_stop = bool(close_at and time.monotonic() >= close_at)
+        should_stop = should_stop or bool(last_seen and time.monotonic() - last_seen > 600)
+        if should_stop and SERVER:
+            SERVER.shutdown()
+            return
+
+
+STAR_BELONGS = {"page", "course", "tool"}
+TOOL_HOSTS = ("github.com", "gitlab.com", "notion.so", "figma.com", "vercel.com",
+              "netlify.com", "npmjs.com", "pypi.org", "docker.com", "obsidian.md",
+              "jetbrains.com", "postman.com", "code.visualstudio.com", "blender.org",
+              "chatgpt.com", "claude.ai", "gemini.google.com", "stackoverflow.com")
+COURSE_HOSTS = ("coursera.org", "udemy.com", "edx.org", "khanacademy.org",
+                "cs50.harvard.edu", "runoob.com", "w3schools.com", "leetcode.cn",
+                "leetcode.com", "bilibili.com", "mooc.org", "xuetangx.com")
+
+
+def read_post(payload: dict) -> dict:
+    """Return the markdown body of a post for the inline preview."""
+    raw = str(payload.get("file", "")).strip()
+    target = (ROOT / raw).resolve()
+    posts_root = (ROOT / "content" / "posts").resolve()
+    if not target.is_file() or posts_root not in target.parents or target.suffix.lower() != ".md":
+        raise ValueError("找不到这篇文章")
+    text = target.read_text(encoding="utf-8", errors="ignore")
+    title = target.stem
+    body = text
+    if text.startswith("---"):
+        match = re.match(r"---\s*\n(.*?)\n---\s*\n?", text, re.S)
+        if match:
+            front, body = match.group(1), text[match.end():]
+            found = re.search(r'(?m)^title:\s*(.+?)\s*$', front)
+            if found:
+                title = found.group(1).strip().strip('"\'')
+    return {"ok": True, "title": title, "body": body.strip(), "file": raw}
+
+
+def fetch_html(url: str) -> str:
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) BlogPop/1.0",
+        "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+    })
+    with urllib.request.urlopen(request, timeout=9) as response:
+        charset = response.headers.get_content_charset() or "utf-8"
+        return response.read(1_500_000).decode(charset, errors="ignore")
+
+
+def meta_content(page: str, key: str) -> str:
+    pattern = re.compile(
+        r"<meta[^>]+(?:name|property)\s*=\s*[\"']" + re.escape(key) + r"[\"'][^>]*>", re.I)
+    for tag in pattern.findall(page):
+        content = re.search(r"content\s*=\s*[\"'](.*?)[\"']", tag, re.S | re.I)
+        if content:
+            return html.unescape(content.group(1)).strip()
+    return ""
+
+
+def guess_belong(host: str) -> str:
+    if any(host == item or host.endswith("." + item) for item in TOOL_HOSTS):
+        return "tool"
+    if any(host == item or host.endswith("." + item) for item in COURSE_HOSTS):
+        return "course"
+    return "page"
+
+
+def parse_bookmark(payload: dict) -> dict:
+    """Fetch a URL and derive title / description / belong for the 收藏 form."""
+    url = str(payload.get("url", "")).strip()
+    if not re.match(r"^https?://", url, re.I):
+        raise ValueError("请填写以 http:// 或 https:// 开头的网址")
+    host = (urlparse(url).hostname or "").lower()
+    title = info = ""
+    try:
+        page = fetch_html(url)
+    except Exception as exc:  # network hiccup: still return a usable suggestion
+        fallback = host.removeprefix("www.").split(".")[0]
+        return {"ok": True, "parsed": False, "host": host,
+                "title": fallback.title() if fallback else url,
+                "info": "", "belong": guess_belong(host),
+                "warning": f"未能读取网页内容（{exc}），请手动补充标题和介绍。"}
+    match = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+    if match:
+        title = html.unescape(re.sub(r"\s+", " ", match.group(1))).strip()
+    site = meta_content(page, "og:site_name")
+    info = meta_content(page, "description") or meta_content(page, "og:description")
+    info = re.sub(r"\s+", " ", info).strip()
+    if len(info) > 120:
+        info = info[:120].rstrip(" ，,。.；;") + "…"
+    if not title:
+        title = site or host.removeprefix("www.")
+    title = re.sub(r"^GitHub\s*[-–]\s*", "", title)
+    title = re.sub(r"\s*[·|]\s*GitHub$", "", title).strip()
+    return {"ok": True, "parsed": True, "host": host, "title": title,
+            "info": info, "belong": guess_belong(host)}
+
+
+def library_state() -> dict:
+    post_root = ROOT / "content" / "posts"
+    categories = sorted(p.name for p in post_root.iterdir() if p.is_dir())
+    collections = {}
+    for category in ("book", "movie", "CS"):
+        root = post_root / category
+        collections[category] = sorted(p.name for p in root.iterdir() if p.is_dir()) if root.exists() else []
+    recent = []
+    for path in post_root.rglob("*.md"):
+        if path.name in {"_index.md", "Info.md"}:
+            continue
+        try:
+            head = path.read_text(encoding="utf-8", errors="ignore")[:3000]
+            title_match = re.search(r'(?m)^title:\s*["\']?(.*?)["\']?\s*$', head)
+            title = title_match.group(1).strip().strip('"\'') if title_match else path.stem
+            recent.append({"title": title, "file": str(path.relative_to(ROOT)),
+                           "modified": path.stat().st_mtime})
+        except OSError:
+            continue
+    recent.sort(key=lambda item: item["modified"], reverse=True)
+    return {"categories": categories, "collections": collections,
+            "covers": cover_items(), "recent": recent[:5]}
+
+
+INDEX = r'''<!doctype html>
+<html lang="zh-CN" class="notranslate" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blog Pop 博客工作台</title>
+<meta name="google" content="notranslate"><meta http-equiv="Content-Language" content="zh-CN"><meta name="theme-color" content="#feca57"><meta name="application-name" content="Blog Pop 博客工作台">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/favicon.svg"><link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{--paper:#fdf6e3;--coral:#ff6b6b;--honey:#feca57;--blue:#48dbfb;--pink:#ff9ff3;--mint:#1dd1a1;--grape:#5f27cd;--ink:#000;--space:8px}*{box-sizing:border-box}body{margin:0;background:var(--blue);color:#000;font:700 16px/1.5 Inter,"Arial Black",Helvetica,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}.shell{width:min(1440px,calc(100% - 32px));min-height:calc(100vh - 32px);margin:16px auto;border:4px solid #000;background:var(--paper);box-shadow:12px 12px 0 #000;overflow:hidden}.appbar{height:74px;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:4px solid #000;background:var(--honey)}.app-icon{width:50px;height:50px;display:block}.app-name{font-size:24px;font-weight:900;line-height:1}.app-subtitle{font-size:13px;letter-spacing:.06em}.app-state{margin-left:auto;display:flex;align-items:center;gap:8px;padding:7px 12px;border:3px solid #000;background:var(--mint);font-size:13px}.app-state::before{content:"";width:10px;height:10px;border:2px solid #000;border-radius:50%;background:#fff}.workspace{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 110px)}.sidebar{padding:22px 18px;border-right:4px solid #000;background:var(--pink)}.sidebar-label{margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}.mainspace{min-width:0;padding:28px 34px 64px;overflow:hidden}.hero{position:relative;margin:0 8px 34px 0;padding:24px 28px;border:4px solid #000;background:var(--honey);box-shadow:8px 8px 0 #000}.hero h1{margin:0;font-size:clamp(34px,5vw,58px);font-weight:900;line-height:.95;letter-spacing:-.04em}.hero p{margin:10px 0 0;max-width:680px;font-size:16px}.shape{position:absolute;border:4px solid #000;transition:transform 150ms ease-out}.s1{width:45px;height:45px;border-radius:50%;background:var(--pink);right:7%;top:-22px}.s2{width:36px;height:36px;background:var(--blue);right:-15px;bottom:16px;transform:rotate(15deg)}.hero:hover .s1{transform:translate(-8px,7px) rotate(18deg)}.hero:hover .s2{transform:translate(7px,-9px) rotate(40deg)}.tabs{display:grid;gap:13px}.tab,.pop{min-height:48px;padding:10px 16px;border:4px solid #000;border-radius:0;background:#fff;box-shadow:6px 6px 0 #000;font-weight:900;letter-spacing:.04em;transition:all 150ms ease-out}.tab{text-align:left}.tab:hover,.pop:hover{background:var(--blue);box-shadow:9px 9px 0 #000}.tab:active,.pop:active{transform:translate(6px,6px);box-shadow:none}.tab[aria-selected=true]{background:var(--coral);color:#fff}.tab:focus-visible,.pop:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--grape);outline-offset:3px}.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);gap:28px}.card{position:relative;padding:28px;border:4px solid #000;background:#fff;box-shadow:8px 8px 0 #000}.card h2{margin:0 0 20px;font-size:32px;line-height:1.05;font-weight:900}.card:hover h2{color:var(--grape)}label{display:block;margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em;font-size:14px}input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:4px solid #000;border-radius:0;background:#fff}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:4px 4px 0 var(--honey)}textarea{min-height:110px;resize:vertical}.actions{display:flex;flex-wrap:wrap;gap:16px;margin-top:24px}.primary{background:var(--coral);color:#fff}.secondary{background:var(--blue)}.danger{background:var(--honey)}.cover-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px;margin-top:20px}.cover{position:relative;padding:0;border:4px solid #000;background:#fff;box-shadow:5px 5px 0 #000;overflow:hidden;transition:all 150ms ease-out}.cover img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.cover span{display:block;padding:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.cover:hover{box-shadow:9px 9px 0 #000}.cover:hover img{transform:rotate(-1deg) scale(1.03)}.cover.selected{outline:6px solid var(--mint);outline-offset:0}.drop{display:grid;place-items:center;min-height:180px;padding:24px;border:4px dashed #000;background:var(--pink);text-align:center}.drop.drag{background:var(--mint)}.status{display:none;margin-top:22px;padding:16px;border:4px solid #000;background:var(--mint);white-space:pre-wrap}.status.show{display:block}.status.error{background:var(--coral);color:#000}.hint{font-size:14px}.zig{height:16px;margin:42px 0;background:linear-gradient(135deg,transparent 8px,#000 8px,#000 11px,transparent 11px) 0 0/22px 16px}.empty{padding:24px;border:4px dashed #000;background:var(--honey);text-align:center}@media(max-width:820px){body{background:var(--paper)}.shell{width:100%;min-height:100vh;margin:0;border:0;box-shadow:none}.workspace{display:block}.sidebar{border-right:0;border-bottom:4px solid #000;padding:14px 16px}.sidebar-label{display:none}.tabs{display:flex;overflow-x:auto;padding:0 0 7px}.tab{flex:0 0 auto}.mainspace{padding:24px 18px 56px}.grid{grid-template-columns:1fr}.card{padding:20px}.cover-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.app-subtitle,.app-state{display:none}.app-name{font-size:21px}.hero{padding:20px}.mainspace{padding-inline:14px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}.hero:hover .shape,.cover:hover img{transform:none}}
+.app-publish{margin-left:auto;background:var(--coral);color:#fff}.library-tip{margin-top:22px;padding:10px 12px;border:3px solid #000;background:var(--honey)}
+.app-publish{margin-right:44px}.cover-choice{position:relative;display:flex;align-items:center;justify-content:center;width:210px;min-height:118px;margin-top:22px;border:4px dashed #000;background:#fff;overflow:hidden;cursor:pointer;transition:all 150ms ease-out}.cover-choice:hover,.cover-choice:focus-visible{background:var(--honey);box-shadow:6px 6px 0 #000;outline:none}.cover-placeholder{display:grid;gap:3px;padding:16px;text-align:center}.cover-placeholder span{font-size:13px}.cover-choice img{display:block;width:100%;height:118px;object-fit:cover}.cover-choice.has-cover .cover-placeholder{display:none}.cover-choice #clearCover{position:absolute;top:7px;right:7px;min-height:34px;padding:3px 9px;border:3px solid #000;background:var(--coral);color:#fff;font-size:13px;font-weight:900;cursor:pointer}.compact-covers{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:13px}.compact-covers .cover span{font-size:12px}.compact-covers .cover img{aspect-ratio:16/9}.recent-list{display:grid;gap:16px;margin-top:22px}.recent-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;min-height:72px;padding:14px 18px;border:4px solid #000;background:#fff;box-shadow:5px 5px 0 #000;text-align:left;cursor:pointer;transition:all 150ms ease-out}.recent-item:hover{background:var(--blue);box-shadow:8px 8px 0 #000}.recent-item:active{transform:translate(5px,5px);box-shadow:none}.recent-title{font-size:17px;font-weight:900}.recent-path{display:block;max-width:680px;margin-top:3px;overflow:hidden;color:#333;font-size:13px;text-overflow:ellipsis;white-space:nowrap}.recent-action{padding:5px 9px;border:3px solid #000;background:var(--honey);font-size:13px}.global-publishing{margin:0 8px 24px 0}.library-picker{align-self:start}
+.appbar{height:88px;padding-inline:22px}.app-icon{width:58px;height:58px}.app-brand{min-width:0}.app-name{font-size:27px}.app-subtitle{margin-top:5px;font-size:14px}.category-trigger{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:10px 14px;border:4px solid #000;background:#fff;text-align:left;font-weight:900;cursor:pointer}.category-trigger:hover{background:var(--blue);box-shadow:4px 4px 0 var(--honey)}.cover-choice{width:220px;min-height:128px;margin-top:6px;border:0;border-bottom:4px dashed #000;background:#fff;box-shadow:none}.cover-choice:hover,.cover-choice:focus-visible{background:#fff;box-shadow:none;outline:4px solid var(--blue);outline-offset:2px}.cover-empty{width:100%;height:124px;background:var(--paper)}.cover-choice.has-cover .cover-empty{display:none}.cover-choice img{height:124px}.recent-item{grid-template-columns:1fr}.modal-layer{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.55)}.modal-layer[hidden]{display:none}.modal-card{position:relative;width:min(480px,100%);padding:28px;border:4px solid #000;background:var(--paper);box-shadow:12px 12px 0 #000}.modal-card h2{margin:0 0 18px;font-size:28px;line-height:1.1}.modal-shape{position:absolute;right:24px;top:-18px;width:38px;height:38px;border:4px solid #000;border-radius:50%;background:var(--pink)}.modal-actions{display:flex;justify-content:flex-end;gap:14px;margin-top:24px}.modal-check{display:flex;align-items:center;gap:10px;margin-top:18px;text-transform:none;letter-spacing:0}.modal-check input{width:22px;min-height:22px;accent-color:var(--mint)}.category-options{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.category-option{min-height:48px;padding:8px 12px;border:4px solid #000;background:#fff;font-weight:900;text-align:left;cursor:pointer}.category-option:hover,.category-option:focus-visible{background:var(--blue);box-shadow:4px 4px 0 #000;outline:none}
+.new-card{padding:36px}.new-card h2{margin-bottom:28px;font-size:38px}.new-card>label{margin-top:22px;font-size:15px}.category-field{position:relative}.category-menu{position:absolute;z-index:40;top:calc(100% + 8px);left:0;right:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px;border:4px solid #000;background:var(--paper);box-shadow:8px 8px 0 #000}.category-menu[hidden]{display:none}.category-menu .category-option[aria-selected=true]{background:var(--coral);color:#fff}.cover-choice{width:min(300px,100%);min-height:170px;margin-top:8px;border:4px dashed #000;background:#fff}.cover-choice:hover,.cover-choice:focus-visible{outline:0;background:var(--paper);box-shadow:5px 5px 0 var(--blue)}.cover-empty{width:100%;height:162px;background:#fff}.cover-choice img{height:162px}.grid{grid-template-columns:minmax(0,1fr) minmax(236px,.58fr)}#library{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:14px}#library .cover{border-width:3px;box-shadow:4px 4px 0 #000}#library .cover span{padding:5px 7px;font-size:11px}#library .cover img{aspect-ratio:4/3}.compact-covers{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:9px}.compact-covers .cover{border-width:3px;box-shadow:3px 3px 0 #000}.compact-covers .cover span{padding:3px 5px;font-size:10px}.compact-covers .cover img{aspect-ratio:4/3}.library-picker{min-width:0;align-self:start;position:sticky;top:0;padding:20px 20px 22px}.library-picker h2{margin-bottom:12px;font-size:25px}.library-picker .cover-grid{max-height:min(62vh,540px);overflow:auto;padding:2px 8px 8px 2px;margin-top:10px}.cover-choice img[hidden]{display:none}.cover-empty{height:150px;background:repeating-linear-gradient(45deg,#fff 0 12px,#f4efe1 12px 24px)}.recent-block{display:grid}.recent-item{grid-template-columns:1fr auto}.recent-action{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border:3px solid #000;background:var(--honey);font-size:13px;white-space:nowrap}.recent-preview{margin:12px 0 6px;padding:20px 24px;border:4px solid #000;background:var(--paper);box-shadow:5px 5px 0 #000;max-height:min(60vh,520px);overflow:auto}.preview-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:3px dashed #000}.preview-file{flex:1;min-width:0;overflow:hidden;color:#444;font-size:12px;text-overflow:ellipsis;white-space:nowrap}.preview-edit{min-height:38px;padding:4px 16px;font-size:14px;background:var(--honey);box-shadow:3px 3px 0 #000}.preview-body{font-size:15px;line-height:1.72}.preview-body h2,.preview-body h3,.preview-body h4{margin:18px 0 8px;font-size:20px;line-height:1.2}.preview-body h3{font-size:17px}.preview-body h4{font-size:15px}.preview-body p{margin:0 0 12px}.preview-body ul,.preview-body ol{margin:0 0 12px;padding-left:24px}.preview-body img{max-width:100%;margin:6px 0;border:3px solid #000}.preview-body pre{overflow:auto;margin:0 0 12px;padding:12px 14px;border:3px solid #000;background:#fff;font-size:13px;white-space:pre}.preview-body code{padding:1px 5px;border:2px solid #000;background:#fff;font-size:.9em}.preview-body blockquote{margin:0 0 12px;padding:8px 14px;border-left:6px solid var(--blue);background:#fff}.preview-body hr{margin:14px 0;border:0;border-top:3px dashed #000}.preview-loading,.preview-error{margin:0;font-size:14px}.preview-error{color:#b00020}.url-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.url-row .pop{min-height:48px;box-shadow:4px 4px 0 #000;white-space:nowrap}@media(max-width:820px){.grid{grid-template-columns:1fr}#library{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.compact-covers{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.library-picker{position:static}.library-picker .cover-grid{max-height:none}}
+@media(max-width:520px){.app-publish{min-height:44px;padding:7px 10px;font-size:14px}}
+</style></head><body><main class="shell">
+<header class="appbar"><img class="app-icon" src="/app-icon.svg" alt=""><div class="app-brand"><div class="app-name">BLOG POP!</div><div class="app-subtitle">博客创作 · 封面管理 · 收藏与发布工作台</div></div><button class="pop app-publish" id="publishTop">发布博客</button></header><div class="workspace"><aside class="sidebar"><p class="sidebar-label">工作区</p>
+<nav class="tabs" aria-label="工作台功能"><button class="tab" data-tab="new" aria-selected="true">新建文章</button><button class="tab" data-tab="recent">最近文章</button><button class="tab" data-tab="covers">封面库</button><button class="tab" data-tab="star">收藏</button><button class="tab" data-tab="link">友链</button></nav></aside><div class="mainspace"><div id="globalStatus" class="status" role="status"></div>
+<section id="new" class="panel active"><div class="grid"><form class="card new-card" id="newForm"><h2>写点新东西</h2><label for="title">文章标题</label><input id="title" name="title" required placeholder="今天想写什么？"><label>分类</label><input type="hidden" id="category" name="category"><div class="category-field"><button type="button" class="category-trigger" id="categoryTrigger" aria-haspopup="listbox" aria-expanded="false"><span id="categoryText"></span><span aria-hidden="true">⌄</span></button><div class="category-menu" id="categoryMenu" role="listbox" hidden></div></div><div id="collectionWrap" hidden><label for="collection">所属书 / 电影 / 专题</label><input id="collection" name="collection" list="collectionList" placeholder="选择已有项目"><datalist id="collectionList"></datalist></div><input type="hidden" name="cover"><input type="hidden" name="coverData"><label>封面图</label><div class="cover-choice" id="coverChoice" tabindex="0" aria-label="粘贴或选择封面图"><div class="cover-empty" aria-hidden="true"></div><img id="coverPreview" alt="" hidden></div><div class="actions"><button class="pop primary" type="submit">创建文章</button><button class="pop secondary" type="button" id="openTypora" hidden>用 Typora 编辑</button></div><div class="status" role="status"></div></form><div class="card library-picker"><h2>从封面库选</h2><div id="newCovers" class="cover-grid compact-covers"></div></div></div></section>
+<section id="recent" class="panel"><div class="card"><h2>最近文章</h2><div id="recentList" class="recent-list"></div><div class="status" role="status"></div></div></section>
+<section id="covers" class="panel"><div class="card"><h2>我的封面库</h2><div class="drop" id="drop"><div><strong>拖入图片，或点击选择</strong><br><span class="hint">JPG / PNG / WEBP / GIF / AVIF，最大 12 MB</span></div><input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden></div><div class="actions"><button class="pop secondary" id="chooseFile">添加图片</button><button class="pop danger" id="importCovers">收集博客已有封面</button></div><div class="status" role="status"></div><p class="hint library-tip">提示：在封面图片上点击右键，可以将它移出封面库，不会影响已经使用它的文章。</p><div id="library" class="cover-grid"></div></div></section>
+<section id="star" class="panel"><form class="card" id="starForm"><h2>加入收藏夹</h2><label for="starUrl">网址</label><div class="url-row"><input id="starUrl" name="url" type="url" required placeholder="粘贴网址，自动识别标题与介绍"><button type="button" class="pop secondary" id="parseUrl">自动识别</button></div><label for="starTitle">标题</label><input id="starTitle" name="title" required placeholder="识别后可继续修改"><label for="starBelong">分类</label><select id="starBelong" name="belong"><option value="page">页面</option><option value="course">课程</option><option value="tool">工具</option></select><label for="starInfo">一句介绍</label><textarea id="starInfo" name="info" placeholder="识别不出时，自己写一句也好"></textarea><div class="actions"><button class="pop primary">创建收藏</button></div><div class="status" role="status"></div></form></section>
+<section id="link" class="panel"><form class="card" id="linkForm"><h2>添加友链</h2><p>输入网址，沿用现有脚本自动抓取站点名称与图标。</p><label>网站地址</label><input name="url" required placeholder="https://example.com"><div class="actions"><button class="pop secondary">抓取并添加</button></div><div class="status" role="status"></div></form></section>
+<div class="zig"></div></div></div></main><div class="modal-layer" id="appModal" hidden><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><i class="modal-shape"></i><h2 id="modalTitle"></h2><div id="modalBody"></div><label class="modal-check" id="modalCheckWrap" hidden><input type="checkbox" id="modalCheck"> 今日不再提示</label><div class="modal-actions" id="modalActions"><button type="button" class="pop secondary" id="modalCancel">取消</button><button type="button" class="pop primary" id="modalConfirm">确定</button></div></div></div>
+<script>
+let state={covers:[],categories:[],collections:{},recent:[]},selected='',createdFile='',temporaryCover='';const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):null});const out=await r.json();if(!r.ok)throw new Error(out.error||'操作失败');return out}
+function status(box,msg,ok=true){box.textContent=msg;box.className='status show'+(ok?'':' error')}
+function showCover(src,libraryName='',data=''){selected=libraryName;temporaryCover=data;$('[name=cover]').value=libraryName;$('[name=coverData]').value=data;const img=$('#coverPreview'),box=$('#coverChoice');img.src=src;img.hidden=false;box.classList.add('has-cover');covers($('#newCovers'),true)}function clearCurrentCover(){selected='';temporaryCover='';$('[name=cover]').value='';$('[name=coverData]').value='';$('#coverPreview').hidden=true;$('#coverPreview').removeAttribute('src');$('#coverChoice').classList.remove('has-cover');covers($('#newCovers'),true)}
+let modalResolve=null;function closeModal(value){$('#appModal').hidden=true;if(modalResolve){modalResolve(value);modalResolve=null}}function askConfirm(title,message,dailyKey=''){if(dailyKey&&localStorage.getItem(dailyKey)===new Date().toISOString().slice(0,10))return Promise.resolve(true);$('#modalTitle').textContent=title;$('#modalBody').innerHTML=`<p>${esc(message)}</p>`;$('#modalActions').hidden=false;$('#modalCheckWrap').hidden=!dailyKey;$('#modalCheck').checked=false;$('#appModal').hidden=false;$('#modalConfirm').focus();return new Promise(resolve=>modalResolve=value=>{if(value&&dailyKey&&$('#modalCheck').checked)localStorage.setItem(dailyKey,new Date().toISOString().slice(0,10));resolve(value)})}$('#modalCancel').onclick=()=>closeModal(false);$('#modalConfirm').onclick=()=>closeModal(true);$('#appModal').onclick=e=>{if(e.target===$('#appModal'))closeModal(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#appModal').hidden)closeModal(false)});
+function chooseCategory(){const menu=$('#categoryMenu'),open=menu.hidden;menu.hidden=!open;$('#categoryTrigger').setAttribute('aria-expanded',String(open));if(open){const active=menu.querySelector('[aria-selected=true]')||menu.querySelector('button');if(active)active.focus()}}
+function closeCategory(){const menu=$('#categoryMenu');menu.hidden=true;$('#categoryTrigger').setAttribute('aria-expanded','false')}
+function renderCategories(){const menu=$('#categoryMenu');menu.innerHTML=state.categories.map(x=>`<button type="button" role="option" class="category-option" data-category="${esc(x)}" aria-selected="${x===$('#category').value}">${esc(x)}</button>`).join('');menu.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{setCategory(b.dataset.category);closeCategory()})}
+function setCategory(value){$('#category').value=value;$('#categoryText').textContent=value;refreshCollection();renderCategories()}
+function covers(el,selectable=false){el.innerHTML=state.covers.length?state.covers.map(c=>`<button type="button" class="cover ${selectable&&c.name===selected?'selected':''}" data-cover="${esc(c.name)}" data-url="${esc(c.url)}"><img src="${esc(c.url)}" alt="${esc(c.name)}" loading="lazy"><span>${esc(c.name)}</span></button>`).join(''):'<div class="empty">封面库还是空的，先添加一张吧。</div>';el.querySelectorAll('[data-cover]').forEach(b=>{if(selectable)b.onclick=async()=>{showCover(b.dataset.url,b.dataset.cover,'');try{await api('/api/covers/touch',{name:b.dataset.cover});state=await api('/api/state');covers($('#newCovers'),true);covers($('#library'))}catch{}};else b.oncontextmenu=async e=>{e.preventDefault();if(!await askConfirm('移出封面库',`确定移出「${b.dataset.cover}」？已用于文章的封面不会受影响。`,'blog-pop-cover-remove-today'))return;try{await api('/api/covers/remove',{name:b.dataset.cover});if(selected===b.dataset.cover)clearCurrentCover();await load()}catch(err){status($('#covers .status'),err.message,false)}}})}
+function inlineMd(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,'$1<a href="$2" target="_blank" rel="noopener">$2</a>')}
+function mdLite(md){const code=[];md=md.replace(/```[\w-]*\n([\s\S]*?)```/g,(m,c)=>{code.push(c);return `\u0000${code.length-1}\u0000`});let out=esc(md);out=out.split(/\n{2,}/).map(block=>{const t=block.trim();if(!t)return'';if(/^\u0000\d+\u0000$/.test(t))return `<pre>${esc(code[+t.replace(/\u0000/g,'')]||'')}</pre>`;if(/^#{1,6}\s/.test(t)){const lv=Math.min(t.match(/^#+/)[0].length+1,6);return `<h${lv}>${inlineMd(t.replace(/^#+\s*/,''))}</h${lv}>`}if(/^>/.test(t))return `<blockquote>${inlineMd(t.replace(/^>\s?/gm,'')).replace(/\n/g,'<br>')}</blockquote>`;if(/^!\[/.test(t))return t.split('\n').map(l=>{const m=l.match(/^!\[(.*?)\]\((.+?)\)/);return m?`<img src="${m[2]}" alt="${m[1]}" loading="lazy">`:''}).join('');const lines=t.split('\n');if(lines.every(l=>/^[-*+]\s/.test(l)))return `<ul>${lines.map(l=>`<li>${inlineMd(l.replace(/^[-*+]\s/,''))}</li>`).join('')}</ul>`;if(lines.every(l=>/^\d+\.\s/.test(l)))return `<ol>${lines.map(l=>`<li>${inlineMd(l.replace(/^\d+\.\s/,''))}</li>`).join('')}</ol>`;if(/^(-{3,}|\*{3,})$/.test(t))return '<hr>';return `<p>${inlineMd(t).replace(/\n/g,'<br>')}</p>`}).join('');return out||'<p>（这篇文章还没有正文。）</p>'}
+function renderRecent(){const el=$('#recentList'),box=$('#recent .status');el.innerHTML=state.recent.length?state.recent.map(x=>`<div class="recent-block"><button type="button" class="recent-item" data-file="${esc(x.file)}" aria-expanded="false"><span><span class="recent-title">${esc(x.title)}</span><span class="recent-path">${esc(x.file)}</span></span><span class="recent-action">预览</span></button><div class="recent-preview" hidden></div></div>`).join(''):'<div class="empty">还没有可以打开的文章。</div>';el.querySelectorAll('.recent-block').forEach(block=>{const btn=block.querySelector('.recent-item'),pane=block.querySelector('.recent-preview'),file=btn.dataset.file,label=btn.querySelector('.recent-action');btn.onclick=async()=>{if(!pane.hidden){pane.hidden=true;btn.setAttribute('aria-expanded','false');label.textContent='预览';return}btn.setAttribute('aria-expanded','true');label.textContent='收起';pane.hidden=false;if(pane.dataset.loaded)return;pane.innerHTML='<p class="preview-loading">正在读取文章…</p>';try{const r=await api('/api/post',{file});pane.innerHTML=`<div class="preview-head"><span class="preview-file">${esc(r.file)}</span><button type="button" class="pop preview-edit">编辑</button></div><div class="preview-body">${mdLite(r.body)}</div>`;pane.dataset.loaded='1';pane.querySelector('.preview-edit').onclick=async e=>{e.stopPropagation();try{const res=await api('/api/open-editor',{file});status(box,res.output)}catch(err){status(box,err.message,false)}}}catch(err){pane.innerHTML=`<p class="preview-error">${esc(err.message)}</p>`}}})}
+async function parseStarUrl(){const box=$('#starForm .status'),url=$('#starUrl').value.trim();if(!url)return;const btn=$('#parseUrl');btn.disabled=true;status(box,'正在读取网址，慢站点要等几秒…');try{const r=await api('/api/bookmark/parse',{url});if(r.title)$('#starTitle').value=r.title;if(r.info)$('#starInfo').value=r.info;if(r.belong)$('#starBelong').value=r.belong;status(box,r.warning||`已识别 ${r.host||url}，可以继续修改。`,!r.warning)}catch(e){status(box,e.message,false)}finally{btn.disabled=false}}$('#parseUrl').onclick=parseStarUrl;$('#starUrl').addEventListener('change',()=>{if(!$('#starTitle').value.trim())parseStarUrl()});
+async function load(){state=await api('/api/state');const old=$('#category').value;setCategory(state.categories.includes(old)?old:(state.categories.includes('essay')?'essay':state.categories[0]));covers($('#newCovers'),true);covers($('#library'));renderRecent()}
+function refreshCollection(){const c=$('#category').value,w=$('#collectionWrap'),list=$('#collectionList');const items=state.collections[c]||[];w.hidden=!['book','movie','CS'].includes(c);list.innerHTML=items.map(x=>`<option value="${esc(x)}">`).join('')}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});$('#categoryTrigger').onclick=chooseCategory;document.addEventListener('click',e=>{if(!e.target.closest('.category-field'))closeCategory()});
+function wireForm(id,path,transform=x=>x,done=()=>{}){const f=$(id),box=f.querySelector('.status');f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button[type=submit]');btn.disabled=true;status(box,'正在处理…');try{const data=transform(Object.fromEntries(new FormData(f)));const r=await api(path,data);status(box,r.output||'完成');if(r.ok===false)status(box,r.error||r.output,false);else done(r)}catch(err){status(box,err.message,false)}finally{btn.disabled=false}}}
+wireForm('#newForm','/api/new',x=>x,r=>{if(r.file){createdFile=r.file;$('#openTypora').hidden=false}});wireForm('#starForm','/api/star');wireForm('#linkForm','/api/link');$('#openTypora').onclick=async()=>{const box=$('#newForm .status');try{const r=await api('/api/open-editor',{file:createdFile});status(box,r.output)}catch(e){status(box,e.message,false)}};
+function acceptTemporaryImage(file){if(!file||!file.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=()=>showCover(reader.result,'',reader.result);reader.onerror=()=>status($('#newForm .status'),'读取剪贴板图片失败',false);reader.readAsDataURL(file)}$('#coverChoice').addEventListener('paste',e=>{const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();acceptTemporaryImage(f)}});document.addEventListener('paste',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;const f=[...e.clipboardData.files].find(x=>x.type.startsWith('image/'));if(f)acceptTemporaryImage(f)});$('#coverChoice').onclick=async()=>{try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(x=>x.startsWith('image/'));if(type){acceptTemporaryImage(await item.getType(type));return}}}catch(e){status($('#newForm .status'),'请复制图片后，在封面位置按 Ctrl+V。',false)}};$('#coverChoice').oncontextmenu=e=>{e.preventDefault();if(!$('#coverPreview').hidden)clearCurrentCover()};$('#coverChoice').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#coverChoice').click()}};
+const file=$('#file'),drop=$('#drop');$('#chooseFile').onclick=()=>file.click();drop.onclick=()=>file.click();['dragenter','dragover'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(x=>drop.addEventListener(x,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>upload(e.dataTransfer.files[0]));file.onchange=()=>upload(file.files[0]);async function upload(f){if(!f)return;const box=$('#covers .status'),reader=new FileReader();reader.onload=async()=>{try{status(box,'正在加入封面库…');await api('/api/covers/add',{name:f.name,data:reader.result});status(box,'封面已加入！');await load()}catch(e){status(box,e.message,false)}};reader.readAsDataURL(f)}
+$('#importCovers').onclick=async()=>{const box=$('#covers .status');try{const r=await api('/api/covers/import',{});status(box,`已收集 ${r.count} 张新封面。`);await load()}catch(e){status(box,e.message,false)}};
+async function publish(btn){const box=$('#globalStatus');if(!await askConfirm('发布博客','确认构建、提交并推送当前全部改动？'))return;btn.disabled=true;box.classList.add('global-publishing');status(box,'正在构建并发布，请不要关闭页面…');try{const r=await api('/api/publish',{});status(box,r.output||'发布完成',r.ok);if(!r.ok)status(box,r.error||r.output,false)}catch(e){status(box,e.message,false)}finally{btn.disabled=false}}$('#publishTop').onclick=()=>publish($('#publishTop'));load().catch(e=>status($('#globalStatus'),e.message,false));
+setInterval(()=>api('/api/client-heartbeat',{}).catch(()=>{}),4000);api('/api/client-heartbeat',{}).catch(()=>{});addEventListener('pagehide',()=>navigator.sendBeacon('/api/client-close','{}'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+</script></body></html>'''
+
+MANIFEST = {
+    "name": "Blog Pop · 博客工作台",
+    "short_name": "Blog Pop",
+    "description": "新建文章、管理封面、收藏、友链与发布博客。",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#fdf6e3",
+    "theme_color": "#feca57",
+    "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
+}
+
+SERVICE_WORKER = """const CACHE='blog-pop-shell-v4';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/favicon.svg','/manifest.webmanifest']))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).pathname.startsWith('/api/'))return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request))) });
+"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send_json(self, code: int, obj: dict) -> None:
+        data = json.dumps(obj, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        if length > MAX_UPLOAD * 2:
+            raise ValueError("请求内容过大")
+        return json.loads(self.rfile.read(length) or b"{}")
+
+    def do_GET(self) -> None:
+        path = urlparse(self.path).path
+        if path == "/":
+            data = INDEX.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        elif path == "/api/state":
+            self.send_json(200, library_state())
+        elif path == "/manifest.webmanifest":
+            data = json.dumps(MANIFEST, ensure_ascii=False).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/manifest+json; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        elif path == "/sw.js":
+            data = SERVICE_WORKER.encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Service-Worker-Allowed", "/")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        elif path in {"/app-icon.svg", "/favicon.svg"}:
+            target = ROOT / "static" / ("favicon.svg" if path == "/favicon.svg" else "img/blog-pop.svg")
+            data = target.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+        elif path.startswith("/media/"):
+            name = Path(unquote(path[7:])).name
+            target = (COVERS / name).resolve()
+            if target.parent != COVERS.resolve() or not target.is_file():
+                self.send_error(404)
+                return
+            data = target.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", mimetypes.guess_type(target.name)[0] or "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "private, max-age=3600")
+            self.end_headers()
+            self.wfile.write(data)
+        else:
+            self.send_error(404)
+
+    def do_POST(self) -> None:
+        try:
+            payload = self.read_json()
+            path = urlparse(self.path).path
+            if path == "/api/covers/add":
+                result = add_cover(payload)
+            elif path == "/api/covers/touch":
+                touch_cover(str(payload.get("name", "")))
+                result = {"ok": True}
+            elif path == "/api/covers/remove":
+                remove_cover(str(payload.get("name", "")))
+                result = {"ok": True}
+            elif path == "/api/covers/import":
+                result = {"ok": True, "count": import_existing_covers()}
+            elif path == "/api/new":
+                result = create_post(payload)
+            elif path == "/api/open-editor":
+                result = open_editor(payload)
+            elif path == "/api/post":
+                result = read_post(payload)
+            elif path == "/api/bookmark/parse":
+                result = parse_bookmark(payload)
+            elif path == "/api/star":
+                belong = str(payload.get("belong", "page"))
+                if belong not in STAR_BELONGS:
+                    belong = "page"
+                args = [str(ROOT / "sh" / "star.sh"), str(payload.get("title", "")),
+                        belong, str(payload.get("url", "")),
+                        str(payload.get("info", ""))]
+                result = run(args)
+            elif path == "/api/link":
+                result = run([str(ROOT / "sh" / "link.sh"), str(payload.get("url", ""))], 90)
+            elif path == "/api/publish":
+                if not PUBLISH_LOCK.acquire(blocking=False):
+                    raise ValueError("已有发布任务正在运行")
+                try:
+                    result = run([str(ROOT / "sh" / "pub.sh")], 600)
+                finally:
+                    PUBLISH_LOCK.release()
+            elif path == "/api/client-heartbeat":
+                global CLIENT_LAST_SEEN, CLIENT_CLOSE_AT
+                with CLIENT_LOCK:
+                    CLIENT_LAST_SEEN = time.monotonic()
+                    CLIENT_CLOSE_AT = 0.0
+                result = {"ok": True}
+            elif path == "/api/client-close":
+                with CLIENT_LOCK:
+                    CLIENT_CLOSE_AT = time.monotonic() + 3
+                result = {"ok": True}
+            else:
+                self.send_error(404)
+                return
+            self.send_json(200 if result.get("ok", True) else 400, result)
+        except (ValueError, json.JSONDecodeError, base64.binascii.Error) as exc:
+            self.send_json(400, {"ok": False, "error": str(exc)})
+        except Exception as exc:
+            self.send_json(500, {"ok": False, "error": f"服务器错误：{exc}"})
+
+    def log_message(self, fmt: str, *args) -> None:
+        print("[blog-studio] " + (fmt % args))
+
+
+if __name__ == "__main__":
+    COVERS.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    SERVER = server
+    threading.Thread(target=client_watchdog, daemon=True).start()
+    print(f"Blog Studio 已启动：http://{HOST}:{PORT}")
+    print("Ctrl+C 结束。封面库位于 static/img/cover-library/")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
