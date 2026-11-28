@@ -12,6 +12,3 @@ cover:
 ---
 
 # LeetCode: 2076. Process Restricted Friend Requests (处理含限制条件的好友请求)
-
-
-
