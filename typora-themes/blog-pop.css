@@ -109,23 +109,31 @@ body,
 }
 
 #write code {
-  padding: 2px 6px;
+  padding: 1px 5px;
   border: 2px solid #000;
   border-radius: 0;
-  background: #ff9ff3;
+  background: #fff;
   color: #000;
   font-family: var(--monospace);
+  font-size: .9em;
 }
 
+/* Code blocks follow the Blog Pop preview: white paper, black frame. */
 #write pre.md-fences,
 #write .md-fences {
-  padding: 20px;
-  border: 4px solid #000;
+  position: relative;
+  margin: 24px 0 20px;
+  padding: 12px 14px;
+  border: 3px solid #000;
   border-radius: 0;
-  background: #161616;
-  box-shadow: 8px 8px 0 #48dbfb;
-  color: #fdf6e3;
+  background: #fff;
+  color: #000;
   font-family: var(--monospace);
+  font-size: 13px;
+  line-height: 1.72;
+  tab-size: 4;
+  -moz-tab-size: 4;
+  overflow-x: auto;
 }
 
 #write pre.md-fences code,
@@ -134,6 +142,92 @@ body,
   border: 0;
   background: transparent;
   color: inherit;
+  font-size: inherit;
+}
+
+/* CodeMirror internals: strip Typora's own padding/background so the
+   fence itself owns the frame and the code starts flush inside it. */
+#write .md-fences .CodeMirror,
+#write .md-fences .CodeMirror-scroll {
+  height: auto !important;
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: #000;
+  font-family: var(--monospace);
+  font-size: 13px;
+  line-height: 1.72;
+  overflow: visible !important;
+}
+
+#write .md-fences .CodeMirror-lines {
+  padding: 0;
+}
+
+#write .md-fences .CodeMirror pre.CodeMirror-line,
+#write .md-fences .CodeMirror pre.CodeMirror-line-like,
+#write .md-fences .CodeMirror pre {
+  padding: 0;
+  font-family: var(--monospace);
+}
+
+#write .md-fences .CodeMirror-gutters {
+  border: 0;
+  background: transparent;
+}
+
+#write .md-fences .CodeMirror-linenumber {
+  padding: 0 10px 0 0;
+  color: #9a9a9a;
+  font-size: 12px;
+}
+
+#write .md-fences .CodeMirror-cursor {
+  border-left: 2px solid #000;
+}
+
+/* Language label sits inside the frame, like a small stamp. */
+#write .md-fences .code-tooltip {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #6b6b6b;
+  font-family: var(--monospace);
+  font-size: 11px;
+}
+
+/* Readable token colours on white, close to the preview's plain look. */
+#write .md-fences .cm-s-inner .cm-comment {
+  color: #7a7a7a;
+  font-style: italic;
+}
+
+#write .md-fences .cm-s-inner .cm-keyword {
+  color: #c2185b;
+  font-weight: 700;
+}
+
+#write .md-fences .cm-s-inner .cm-def,
+#write .md-fences .cm-s-inner .cm-builtin {
+  color: #1565c0;
+}
+
+#write .md-fences .cm-s-inner .cm-string,
+#write .md-fences .cm-s-inner .cm-string-2 {
+  color: #0f7b3f;
+}
+
+#write .md-fences .cm-s-inner .cm-number,
+#write .md-fences .cm-s-inner .cm-atom {
+  color: #8a3ffc;
+}
+
+#write .md-fences .cm-s-inner .cm-variable,
+#write .md-fences .cm-s-inner .cm-variable-2,
+#write .md-fences .cm-s-inner .cm-property,
+#write .md-fences .cm-s-inner .cm-operator,
+#write .md-fences .cm-s-inner .cm-punctuation {
+  color: #000;
 }
 
 #write table {
