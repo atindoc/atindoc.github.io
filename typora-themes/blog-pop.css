@@ -7,16 +7,16 @@
   --text-color: #000;
   --select-text-bg-color: #48dbfb;
   --select-text-font-color: #000;
-  --item-hover-bg-color: #ff9ff3;
+  --item-hover-bg-color: #e3edf9;
   --control-text-color: #000;
   --control-text-hover-color: #000;
   --window-border: #000;
-  --active-file-bg-color: #feca57;
+  --active-file-bg-color: #c8e0f7;
   --active-file-text-color: #000;
-  --active-file-border-color: #000;
-  --side-bar-bg-color: #ff9ff3;
+  --active-file-border-color: #c8e0f7;
+  --side-bar-bg-color: #eef2f7;
   --rawblock-edit-panel-bd: #feca57;
-  --monospace: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --monospace: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 html,
@@ -24,7 +24,7 @@ body,
 #write {
   background: #fdf6e3;
   color: #000;
-  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai", "霞鹜文楷", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   font-weight: 400;
 }
 
@@ -40,6 +40,8 @@ body,
 #write h5,
 #write h6 {
   color: #000;
+  font-family: Georgia, "LXGW WenKai", "霞鹜文楷", "Noto Serif SC", "Songti SC", "Noto Serif CJK SC", serif;
+  letter-spacing: .01em;
   font-weight: 900;
   line-height: 1.1;
 }
@@ -261,14 +263,22 @@ body,
 
 .outline-item:hover,
 .file-list-item:hover {
-  background: #48dbfb !important;
+  background: #dbe9f7 !important;
 }
 
 .file-list-item.active,
-.outline-item-active {
-  border: 3px solid #000 !important;
-  background: #feca57 !important;
+.file-library-node.active > .file-node-background {
+  background: #c8e0f7 !important;
   color: #000 !important;
+}
+
+.file-list-item.active {
+  border: 3px solid #000 !important;
+}
+
+.outline-item-active > .outline-item {
+  background: #c8e0f7 !important;
+  box-shadow: inset 3px 0 0 #000;
 }
 
 .md-task-list-item > input::before {

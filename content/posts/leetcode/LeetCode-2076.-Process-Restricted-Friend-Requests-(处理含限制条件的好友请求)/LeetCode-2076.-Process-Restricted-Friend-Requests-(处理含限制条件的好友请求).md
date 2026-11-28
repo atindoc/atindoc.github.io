@@ -7,7 +7,7 @@ categories: ["leetcode"]
 tags: []
 summary: ""
 cover:
-  image: "cover.png"
+  image: "cover.jpg"
   alt: ""
 ---
 
