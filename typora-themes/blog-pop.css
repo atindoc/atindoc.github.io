@@ -11,12 +11,18 @@
   --control-text-color: #000;
   --control-text-hover-color: #000;
   --window-border: #000;
-  --active-file-bg-color: #c8e0f7;
+  --active-file-bg-color: #ffe14d;
   --active-file-text-color: #000;
-  --active-file-border-color: #c8e0f7;
-  --side-bar-bg-color: #eef2f7;
+  --active-file-border-color: #000;
+  --side-bar-bg-color: #cfe1ff;
   --rawblock-edit-panel-bd: #feca57;
-  --monospace: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  /* 站点正文 / 代码 stack（与博客浏览器端保持一致） */
+  --bp-sans: "CaskaydiaCove Nerd Font", "Cascadia Code", "LXGW WenKai",
+    "霞鹜文楷", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --bp-mono: "CaskaydiaCove Nerd Font", "Cascadia Code", "JetBrains Mono",
+    "SFMono-Regular", Consolas, monospace;
+  --monospace: "CaskaydiaCove Nerd Font", "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
 }
 
 html,
@@ -24,7 +30,7 @@ body,
 #write {
   background: #fdf6e3;
   color: #000;
-  font-family: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai", "霞鹜文楷", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--bp-sans) !important;
   font-weight: 400;
 }
 
@@ -116,7 +122,7 @@ body,
   border-radius: 0;
   background: #fff;
   color: #000;
-  font-family: var(--monospace);
+  font-family: var(--bp-mono) !important;
   font-size: .9em;
 }
 
@@ -130,7 +136,7 @@ body,
   border-radius: 0;
   background: #fff;
   color: #000;
-  font-family: var(--monospace);
+  font-family: var(--bp-mono) !important;
   font-size: 13px;
   line-height: 1.72;
   tab-size: 4;
@@ -156,7 +162,7 @@ body,
   padding: 0;
   background: transparent;
   color: #000;
-  font-family: var(--monospace);
+  font-family: var(--bp-mono) !important;
   font-size: 13px;
   line-height: 1.72;
   overflow: visible !important;
@@ -170,7 +176,7 @@ body,
 #write .md-fences .CodeMirror pre.CodeMirror-line-like,
 #write .md-fences .CodeMirror pre {
   padding: 0;
-  font-family: var(--monospace);
+  font-family: var(--bp-mono) !important;
 }
 
 #write .md-fences .CodeMirror-gutters {
@@ -194,7 +200,7 @@ body,
   box-shadow: none;
   background: transparent;
   color: #6b6b6b;
-  font-family: var(--monospace);
+  font-family: var(--bp-mono) !important;
   font-size: 11px;
 }
 
@@ -261,14 +267,58 @@ body,
   background: linear-gradient(135deg, transparent 8px, #000 8px, #000 11px, transparent 11px) 0 0 / 22px 16px;
 }
 
+/* ---------- 侧边栏 / 大纲：蓝底 + 黄色高亮（漫画贴纸感） ---------- */
+#typora-sidebar {
+  background: #cfe1ff !important;
+  border-right: 3px solid #000;
+  color: #000;
+}
+
+#typora-sidebar .sidebar-content,
+#typora-sidebar .sidebar-footer,
+#typora-sidebar .info-panel-tab-wrapper,
+#typora-sidebar .sidebar-content-content {
+  background: transparent !important;
+  color: #000;
+}
+
+.pin-outline #typora-sidebar {
+  box-shadow: 5px 0 0 #000;
+}
+
+#typora-sidebar .info-panel-tab {
+  color: #000 !important;
+  font-weight: 900;
+}
+
+#typora-sidebar .info-panel-tab .info-panel-tab-border {
+  height: 4px;
+  background: #000 !important;
+}
+
+#typora-sidebar .sidebar-footer {
+  border-top: 3px solid #000 !important;
+}
+
+#typora-sidebar .sidebar-footer-item {
+  color: #000;
+}
+
+#outline-content .outline-item,
+#outline-content .outline-item > .outline-item-wrapper {
+  border-radius: 0 !important;
+  color: #000 !important;
+}
+
 .outline-item:hover,
 .file-list-item:hover {
-  background: #dbe9f7 !important;
+  background: #ffe97a !important;
+  box-shadow: inset 4px 0 0 #000;
 }
 
 .file-list-item.active,
 .file-library-node.active > .file-node-background {
-  background: #c8e0f7 !important;
+  background: #ffe14d !important;
   color: #000 !important;
 }
 
@@ -278,8 +328,11 @@ body,
 
 .outline-item-active,
 .outline-item-active > .outline-item {
-  background: #c8e0f7 !important;
-  box-shadow: inset 3px 0 0 #000;
+  background: #ffe14d !important;
+  color: #000 !important;
+  border-top: 2px solid #000;
+  border-bottom: 2px solid #000;
+  box-shadow: inset 5px 0 0 #000;
 }
 
 .outline-active {

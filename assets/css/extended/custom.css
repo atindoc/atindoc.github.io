@@ -4450,15 +4450,9 @@ html[data-theme="dark"] .star-panel {
     min-height: 65vh;
 }
 
-.collapse-month-num {
-    font-size: 22px;
-}
 .archive-page,
 .star-panel {
     padding: 18px 22px 22px;
-}
-details.collapse-year > summary {
-    padding-top: 0;
 }
 
 /* 正文标题栏标签：蓝色标签图标 + 文字 */
@@ -4847,9 +4841,6 @@ html[data-theme="dark"] .menu .submenu {
 .star-panel {
     padding-left: 12px;
 }
-details.collapse-year > summary {
-    margin-left: -4px;
-}
 
 /* 签名和统计之间小一点 */
 .profile-stats {
@@ -4879,10 +4870,6 @@ details.collapse-year > summary {
 .archive-page,
 .star-panel {
     padding: 10px 16px 18px;
-}
-details.collapse-year > summary {
-    margin-left: -8px;
-    padding-top: 0;
 }
 .archive-nav {
     top: 86px;
@@ -5120,10 +5107,6 @@ details.collapse-year > summary {
     transform: translateY(-16px);
 }
 
-/* 归档/收藏：月份和 day 向右一点 */
-details.collapse-month {
-    margin-left: 12px;
-}
 .star-day-num,
 .archive-day-num {
     transform: translateX(6px);
@@ -5257,23 +5240,12 @@ details.collapse-month {
     padding-left: 10px;
 }
 
-/* 月份在年份和日期之间垂直居中 */
-details.collapse-month {
-    margin-top: 14px;
-}
-details.collapse-month > summary {
-    padding: 2px 0 0;
-}
 .archive-day,
 .star-day {
     padding-top: 0;
     padding-bottom: 7px;
 }
 
-/* 微调月份在年份和日期之间的垂直居中 */
-details.collapse-month {
-    margin-top: 8px;
-}
 .archive-day,
 .star-day {
     padding-top: 6px;
@@ -6548,4 +6520,109 @@ html[data-theme="dark"] {
     .local-edit-btn {
         display: none;
     }
+}
+
+/* ============================================================
+   收藏夹 / 归档：折叠栏改用 Blog Pop 贴纸风格
+   粗黑边 + 色块 + 硬阴影，深浅色模式一致
+   ============================================================ */
+.collapse-list {
+    gap: 22px;
+}
+
+/* 年份 = 黄色色块卡片 */
+details.collapse-year {
+    margin: 0 0 28px;
+    border: 3px solid #000;
+    border-radius: 0;
+    background: #ffe14d;
+    box-shadow: 6px 6px 0 #000;
+    overflow: hidden;
+}
+details.collapse-year > summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 14px;
+    background: #ffe14d;
+    border-bottom: 3px solid #000;
+    color: #000;
+}
+details.collapse-year:not([open]) > summary {
+    border-bottom: 0;
+}
+.collapse-year-num {
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #000;
+}
+
+/* 月份 = 白色小卡片，蓝色标题条 */
+details.collapse-month {
+    margin: 14px;
+    border: 3px solid #000;
+    border-radius: 0;
+    background: #fffdf5;
+    box-shadow: 4px 4px 0 #000;
+    overflow: hidden;
+}
+html[data-theme="dark"] details.collapse-month {
+    background: #1c1c22;
+}
+details.collapse-month > summary {
+    gap: 8px;
+    padding: 4px 12px;
+    background: #48dbfb;
+    border-bottom: 3px solid #000;
+    color: #000;
+}
+details.collapse-month:not([open]) > summary {
+    border-bottom: 0;
+}
+.collapse-month-num {
+    font-size: 16px;
+    font-weight: 900;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    color: #000;
+}
+
+/* 箭头：纯黑小三角，展开时旋转 90° */
+details.collapse-year > summary::before,
+details.collapse-month > summary::before {
+    content: "";
+    display: block;
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-left: 9px solid #000;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    background: none;
+    color: inherit;
+    font-size: 0;
+    transition: transform 0.18s ease;
+    transform: rotate(0deg);
+}
+details[open].collapse-year > summary::before,
+details[open].collapse-month > summary::before {
+    transform: rotate(90deg);
+}
+
+/* 卡片内部留白 */
+details.collapse-month > .star-day,
+details.collapse-month > .archive-day {
+    padding-left: 12px;
+    padding-right: 14px;
+}
+details.collapse-month > .star-day:first-of-type,
+details.collapse-month > .archive-day:first-of-type {
+    padding-top: 10px;
+}
+details.collapse-month > .star-day:last-of-type,
+details.collapse-month > .archive-day:last-of-type {
+    padding-bottom: 10px;
 }
