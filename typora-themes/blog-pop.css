@@ -276,9 +276,14 @@ body,
   border: 3px solid #000 !important;
 }
 
+.outline-item-active,
 .outline-item-active > .outline-item {
   background: #c8e0f7 !important;
   box-shadow: inset 3px 0 0 #000;
+}
+
+.outline-active {
+  font-weight: 900 !important;
 }
 
 .md-task-list-item > input::before {
