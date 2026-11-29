@@ -5,6 +5,32 @@
  * 奶油纸底、加粗黑字、白底粗黑边代码、蓝色引用条。
  * 字体直接沿用 Blog Pop 默认字体栈，不再替换成站点字体。
  */
+
+/* 中英混排时拉丁字母的 x-height 天生比汉字矮一截，同样 15px 下
+   「item / and / divides」会看起来比中文小一号。这里用 size-adjust
+   只把拉丁字形放大 10%，汉字字形保持原尺寸，两边都按 15px 排版。
+   两个 @font-face 必须分别写 400 / 700，否则 700 会走合成粗体，
+   字形宽度和真粗体对不上，放大倍数也会失真。 */
+@font-face {
+  font-family: "BP Latin";
+  src: local("Inter Regular"), local("Inter-Regular");
+  font-weight: 400;
+  font-style: normal;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F, U+20AC, U+2122,
+    U+FEFF;
+  size-adjust: 110%;
+}
+
+@font-face {
+  font-family: "BP Latin";
+  src: local("Inter Bold"), local("Inter-Bold");
+  font-weight: 700;
+  font-style: normal;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F, U+20AC, U+2122,
+    U+FEFF;
+  size-adjust: 110%;
+}
+
 :root {
   --bp-paper: #fdf6e3;
   --bp-ink: #000;
@@ -28,7 +54,7 @@
 
   /* Blog Pop 应用字体栈；后面补上浏览器实际落到的字体，
      保证 Typora 与工作台预览逐字一致 */
-  --bp-sans: Inter, "Arial Black", Helvetica, "Noto Sans CJK SC",
+  --bp-sans: "BP Latin", Inter, "Arial Black", Helvetica, "Noto Sans CJK SC",
     "Noto Sans SC", sans-serif;
   --bp-mono: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
   --monospace: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
@@ -169,14 +195,18 @@ body,
 
 /* ---------- 行内代码：白底 + 2px 黑框 ---------- */
 #write code {
+  /* 等宽字体的 descent 比汉字低，如果按基线对齐，2px 黑框会整块
+     沉到字下方。这里把框整体上提 2px，让黑框上沿与汉字顶部齐平。 */
   padding: 1px 5px;
   border: 2px solid var(--bp-ink);
   border-radius: 0;
   background: #fff;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
-  font-size: 0.9em;
+  font-size: 1em;
   font-weight: 700;
+  line-height: 1.2;
+  vertical-align: 2px;
   /* 行内代码不允许折行，避免 cnt[i] 被拆成上下两半 */
   white-space: nowrap;
   word-break: keep-all;
@@ -235,6 +265,8 @@ body,
   color: inherit;
   font-family: var(--bp-mono) !important;
   font-size: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
   white-space: inherit;
   word-break: normal;
   overflow-wrap: normal;
