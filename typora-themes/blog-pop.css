@@ -544,7 +544,9 @@ body,
   line-height: 1.5;
 }
 
-/* 层级：h1 最重、缩进最少，往下逐级变细变浅、缩进递增 */
+/* 层级：h1 最重、缩进最少，往下逐级变细变浅、缩进递增。
+   每级比上一级多缩进 18px（和 claude.css 的 ul 缩进一致）：之前的
+   12px 步长在小字号下几乎看不出层级，18px 才能一眼分出第几层。 */
 #outline-content .outline-h1 > .outline-item {
   padding-left: 10px;
   font-size: 14.5px;
@@ -552,26 +554,31 @@ body,
 }
 
 #outline-content .outline-h2 > .outline-item {
-  padding-left: 24px;
+  padding-left: 28px;
   font-size: 14px;
   font-weight: 700;
 }
 
 #outline-content .outline-h3 > .outline-item {
-  padding-left: 36px;
+  padding-left: 46px;
   font-size: 13px;
   font-weight: 700;
 }
 
 #outline-content .outline-h4 > .outline-item {
-  padding-left: 48px;
+  padding-left: 64px;
   font-size: 12.5px;
   font-weight: 400;
 }
 
-#outline-content .outline-h5 > .outline-item,
+#outline-content .outline-h5 > .outline-item {
+  padding-left: 82px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
 #outline-content .outline-h6 > .outline-item {
-  padding-left: 58px;
+  padding-left: 96px;
   font-size: 12px;
   font-weight: 400;
 }
