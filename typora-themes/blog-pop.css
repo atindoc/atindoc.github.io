@@ -397,10 +397,27 @@ body,
   font-size: 11px;
 }
 
-/* 预览里的代码是纯黑等宽，不留语法配色 */
+/* 预览里的代码是纯黑等宽，不留语法配色。焦点模式下必须让出 color，
+   否则这里的 !important 比 base-control.css 的变灰规则更具体，整块
+   代码在焦点模式里仍然全黑，看起来像“焦点模式对代码不生效”。 */
 #write .md-fences .cm-s-inner span {
-  color: var(--bp-ink) !important;
   font-style: normal !important;
+}
+
+body:not(.on-focus-mode) #write .md-fences .cm-s-inner span {
+  color: var(--bp-ink) !important;
+}
+
+/* 焦点模式下 CodeMirror 会给当前行重新上语法色（紫/绿），这里把聚焦
+   代码块的当前行压回主题黑，其余行继续由 Typora 变灰。 */
+.on-focus-mode #write .md-fences.md-focus .CodeMirror-activeline span,
+.on-focus-mode #write .md-fences.md-focus .CodeMirror-activeline span * {
+  color: var(--bp-ink) !important;
+}
+
+/* 顶栏语言名是我们自己写的颜色，焦点模式下跟着未聚焦的块一起变灰 */
+.on-focus-mode #write .md-fences:not(.md-focus)::after {
+  color: var(--blur-text-color, #c8c8c8);
 }
 
 #write .md-fences .CodeMirror-selected,
