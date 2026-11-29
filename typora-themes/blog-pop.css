@@ -20,16 +20,18 @@
   --control-text-color: #000;
   --control-text-hover-color: #000;
   --window-border: #000;
-  --active-file-bg-color: #000;
-  --active-file-text-color: #fff;
+  --active-file-bg-color: #48dbfb;
+  --active-file-text-color: #000;
   --active-file-border-color: #000;
   --side-bar-bg-color: #fdf6e3;
   --rawblock-edit-panel-bd: #000;
 
-  /* Blog Pop 应用默认字体栈（preview-body 实际计算值） */
-  --bp-sans: Inter, "Arial Black", Helvetica, sans-serif;
-  --bp-mono: monospace;
-  --monospace: monospace;
+  /* Blog Pop 应用字体栈；后面补上浏览器实际落到的字体，
+     保证 Typora 与工作台预览逐字一致 */
+  --bp-sans: Inter, "Arial Black", Helvetica, "Noto Sans CJK SC",
+    "Noto Sans SC", sans-serif;
+  --bp-mono: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  --monospace: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
 }
 
 html,
@@ -175,6 +177,12 @@ body,
   font-family: var(--bp-mono) !important;
   font-size: 0.9em;
   font-weight: 700;
+  /* 行内代码不允许折行，避免 cnt[i] 被拆成上下两半 */
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* ---------- Hugo front matter 卡片 ---------- */
@@ -227,6 +235,9 @@ body,
   color: inherit;
   font-family: var(--bp-mono) !important;
   font-size: inherit;
+  white-space: inherit;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 /* CodeMirror internals: strip Typora's own padding/background so the
@@ -242,11 +253,23 @@ body,
   font-size: 13px;
   font-weight: 700;
   line-height: 1.72;
-  overflow: visible !important;
+}
+
+#write .md-fences .CodeMirror,
+#write .md-fences .CodeMirror-wrap {
+  overflow: hidden !important;
+}
+
+/* 代码块不折行：长行 / 中文注释整行保留，超宽时横向滚动 */
+#write .md-fences .CodeMirror-scroll {
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding-bottom: 2px;
 }
 
 #write .md-fences .CodeMirror-lines {
   padding: 0;
+  min-width: max-content;
 }
 
 #write .md-fences .CodeMirror pre.CodeMirror-line,
@@ -257,6 +280,10 @@ body,
   font-size: 13px;
   font-weight: 700;
   line-height: 1.72;
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  word-wrap: normal !important;
 }
 
 #write .md-fences .CodeMirror-gutters {
@@ -403,22 +430,31 @@ body,
   box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
+/* 选中项用蓝色块 + 黑字，不再整块涂黑（黑底黑字会看不清标题） */
 .file-list-item.active,
-.file-library-node.active > .file-node-background {
-  background: var(--bp-ink) !important;
-  color: #fff !important;
+.file-library-node.active > .file-node-background,
+.file-list-item.active a,
+.file-library-node.active > .file-node-background a {
+  background: var(--bp-blue) !important;
+  color: var(--bp-ink) !important;
 }
 
 .file-list-item.active {
   border: 0 !important;
-  box-shadow: inset 5px 0 0 var(--bp-blue);
+  box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
-.outline-item-active,
-.outline-item-active > .outline-item {
-  background: var(--bp-ink) !important;
-  color: #fff !important;
-  box-shadow: inset 5px 0 0 var(--bp-blue);
+#outline-content .outline-item-active,
+#outline-content .outline-item-active > .outline-item,
+#outline-content .outline-item-active > .outline-item-wrapper,
+#outline-content .outline-item-active .outline-label,
+#outline-content .outline-item-active .outline-item-wrapper .outline-label {
+  background: var(--bp-blue) !important;
+  color: var(--bp-ink) !important;
+}
+
+#outline-content .outline-item-active {
+  box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
 .outline-active {
