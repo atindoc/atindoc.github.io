@@ -31,6 +31,18 @@
   size-adjust: 110%;
 }
 
+/* 正文本来就是 700，加粗再写 700 等于没加粗。这里补一层 900（Inter
+   Black），让 **加粗** 比正文更黑更厚，一眼能分出来。 */
+@font-face {
+  font-family: "BP Latin";
+  src: local("Inter Black"), local("Inter-Black");
+  font-weight: 900;
+  font-style: normal;
+  unicode-range: U+0000-00FF, U+0100-024F, U+2000-206F, U+20AC, U+2122,
+    U+FEFF;
+  size-adjust: 110%;
+}
+
 :root {
   --bp-paper: #fdf6e3;
   --bp-ink: #000;
@@ -56,8 +68,15 @@
      保证 Typora 与工作台预览逐字一致 */
   --bp-sans: "BP Latin", Inter, "Arial Black", Helvetica, "Noto Sans CJK SC",
     "Noto Sans SC", sans-serif;
-  --bp-mono: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
-  --monospace: "DejaVu Sans Mono", "Noto Sans Mono", monospace;
+  /* 代码字体与站点 --font-mono 完全一致：两边的 f、g 字形、字宽、
+     连字都落在同一款字体上，预览里长什么样 Typora 里就长什么样。
+     末尾显式写 Noto Sans CJK：等宽中文字体会把汉字摊成两个字符宽、
+     字与字之间空一大截，和预览里紧凑的中文注释判若两种字体；显式
+     指到正文字体后，中英混排的注释才是同一种呼吸节奏。 */
+  --bp-mono: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono",
+    "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Noto Sans CJK SC",
+    monospace;
+  --monospace: var(--bp-mono);
 }
 
 html,
@@ -166,9 +185,14 @@ body,
   font-style: normal;
 }
 
-#write strong {
+/* 正文已经是 700，加粗必须更重才看得出来（900 = Inter Black）。中文字
+   体 Bold→Black 的字面差在 15px 下仍偏小，再补 0.3px 描边把笔画压厚，
+   英文与中文都能一眼分出加粗。 */
+#write strong,
+#write b {
   color: var(--bp-ink);
-  font-weight: 700;
+  font-weight: 900;
+  -webkit-text-stroke: 0.3px currentColor;
 }
 
 #write em {
@@ -237,10 +261,10 @@ body,
   font-family: var(--bp-mono) !important;
 }
 
-/* ---------- 代码块：白底 + 3px 黑框 + 浏览器同款窗口栏 ---------- */
-/* 站点里的代码块顶部有一条 macOS 窗口栏（红黄绿三个圆点 + 语言名），
-   这里用纯背景渐变画在同一条预格式化块上，不占用行内空间：窗口栏
-   38px + 3px 黑分隔线，正文从 52px 处开始。 */
+/* ---------- 代码块：白底 + 3px 黑框 + 顶栏语言名 ---------- */
+/* 站点里的代码块顶部有一条 38px 的浅色栏，里面只写语言名（不再画
+   红黄绿三个圆点）。用背景渐变画出来，不占行内空间：窗口栏 38px +
+   3px 黑分隔线，正文区从 52px 处开始。 */
 #write pre.md-fences,
 #write .md-fences {
   position: relative;
@@ -250,14 +274,11 @@ body,
   border-radius: 0;
   background-color: #fff;
   background-image:
-    radial-gradient(circle at 17px 19px, #ff5f56 0 5px, transparent 5.5px),
-    radial-gradient(circle at 34px 19px, #ffbd2e 0 5px, transparent 5.5px),
-    radial-gradient(circle at 51px 19px, #27c93f 0 5px, transparent 5.5px),
     linear-gradient(var(--bp-ink), var(--bp-ink)),
     linear-gradient(#f2ead8, #f2ead8);
   background-repeat: no-repeat;
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 3px, 100% 38px;
-  background-position: 0 0, 0 0, 0 0, 0 38px, 0 0;
+  background-size: 100% 3px, 100% 38px;
+  background-position: 0 38px, 0 0;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
   font-size: 15px;
@@ -269,13 +290,13 @@ body,
   overflow-x: auto;
 }
 
-/* 窗口栏里显示围栏语言（Typora 把语言写在 pre 的 lang 属性上） */
+/* 顶栏左侧显示围栏语言（Typora 把语言写在 pre 的 lang 属性上） */
 #write pre.md-fences::after,
 #write .md-fences::after {
   content: attr(lang);
   position: absolute;
   top: 0;
-  left: 64px;
+  left: 16px;
   display: flex;
   align-items: center;
   height: 38px;
@@ -283,7 +304,7 @@ body,
   font-family: var(--bp-mono) !important;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
   pointer-events: none;
@@ -484,19 +505,82 @@ body,
   color: var(--bp-ink);
 }
 
-#outline-content .outline-item,
-#outline-content .outline-item > .outline-item-wrapper {
-  border-radius: 0 !important;
-  color: var(--bp-ink) !important;
+/* ---------- 大纲：真实左边条 + 逐级缩进/字号，层级一眼可辨 ---------- */
+/* 基础样式里 .outline-item:hover 用 -28px 负外边距 + 28px 透明边框把
+   高亮撑满整行，会把左边条推到可视区之外（首项尤其明显）；这里把
+   margin/border 全部归零，改成真实的 border-left:5px，既不会被裁掉，
+   鼠标移入移出也不会让文字左右跳动。 */
+#outline-content,
+#outline-content li,
+#outline-content ul {
+  margin-left: 0;
+  padding-left: 0;
 }
 
-.outline-item:hover,
+#outline-content .outline-item-wrapper,
+#outline-content .outline-item {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+#outline-content .outline-item {
+  padding: 5px 10px 5px 12px;
+  border: 0 !important;
+  border-left: 5px solid transparent !important;
+  border-radius: 0 !important;
+  background: transparent;
+  color: var(--bp-ink) !important;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  transition: background-color 120ms linear, border-color 120ms linear;
+}
+
+/* 层级：h1 最重、缩进最少，往下逐级变细变浅、缩进递增 */
+#outline-content .outline-h1 > .outline-item {
+  padding-left: 10px;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+#outline-content .outline-h2 > .outline-item {
+  padding-left: 24px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#outline-content .outline-h3 > .outline-item {
+  padding-left: 36px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#outline-content .outline-h4 > .outline-item {
+  padding-left: 48px;
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+#outline-content .outline-h5 > .outline-item,
+#outline-content .outline-h6 > .outline-item {
+  padding-left: 58px;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* 悬停用淡蓝，选中用正蓝：两者区分开，鼠标停在别处时不会像是
+   选中态“卡住了” */
+#outline-content .outline-item:hover {
+  background: rgba(72, 219, 251, 0.3) !important;
+  border-left-color: var(--bp-ink) !important;
+}
+
+/* 选中项用蓝色块 + 黑字，不再整块涂黑（黑底黑字会看不清标题） */
 .file-list-item:hover {
   background: var(--bp-blue) !important;
   box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
-/* 选中项用蓝色块 + 黑字，不再整块涂黑（黑底黑字会看不清标题） */
 .file-list-item.active,
 .file-library-node.active > .file-node-background,
 .file-list-item.active a,
@@ -510,21 +594,15 @@ body,
   box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
-#outline-content .outline-item-active,
-#outline-content .outline-item-active > .outline-item,
-#outline-content .outline-item-active > .outline-item-wrapper,
-#outline-content .outline-item-active .outline-label,
-#outline-content .outline-item-active .outline-item-wrapper .outline-label {
+#outline-content .outline-item.outline-item-active,
+#outline-content .outline-item-active > .outline-item {
   background: var(--bp-blue) !important;
+  border-left-color: var(--bp-ink) !important;
   color: var(--bp-ink) !important;
 }
 
-#outline-content .outline-item-active {
-  box-shadow: inset 5px 0 0 var(--bp-ink);
-}
-
-.outline-active {
-  font-weight: 700 !important;
+#outline-content .outline-active {
+  font-weight: 900 !important;
 }
 
 @media (max-width: 760px) {
