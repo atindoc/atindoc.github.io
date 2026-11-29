@@ -487,7 +487,7 @@ body,
 }
 
 #typora-sidebar .info-panel-tab:hover {
-  background: var(--bp-blue) !important;
+  background: #fff !important;
   color: var(--bp-ink) !important;
 }
 
@@ -583,15 +583,22 @@ body,
   font-weight: 400;
 }
 
-/* 悬停用淡蓝、不画黑条；黑条只属于选中项，这样点击时蓝块和黑条
-   一起瞬间跳到新标题，不会被看成“还停在原来的区域”。 */
+/* 悬停和选中都用白底（不再用整条亮蓝，页面配色更克制），
+   左侧黑条两者都有，悬停时也能看到；区分靠字重：选中 900 + 描边。 */
 #outline-content .outline-item:hover {
-  background: rgba(72, 219, 251, 0.3) !important;
+  background: #fff !important;
+  border-left-color: var(--bp-ink) !important;
 }
 
-/* 选中项用蓝色块 + 黑字，不再整块涂黑（黑底黑字会看不清标题） */
+/* base.css 给 .outline-label:hover 加了下划线，和左侧黑条重复；
+   这里去掉，悬停只留白底 + 黑条。 */
+#outline-content .outline-label:hover {
+  text-decoration: none !important;
+}
+
+/* 文件列表同样改成白底 + 左侧黑条，不再整条刷蓝 */
 .file-list-item:hover {
-  background: var(--bp-blue) !important;
+  background: #fff !important;
   box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
@@ -599,7 +606,7 @@ body,
 .file-library-node.active > .file-node-background,
 .file-list-item.active a,
 .file-library-node.active > .file-node-background a {
-  background: var(--bp-blue) !important;
+  background: #fff !important;
   color: var(--bp-ink) !important;
 }
 
@@ -610,13 +617,14 @@ body,
 
 #outline-content .outline-item.outline-item-active,
 #outline-content .outline-item-active > .outline-item {
-  background: var(--bp-blue) !important;
+  background: #fff !important;
   border-left-color: var(--bp-ink) !important;
   color: var(--bp-ink) !important;
 }
 
 #outline-content .outline-active {
   font-weight: 900 !important;
+  -webkit-text-stroke: 0.3px currentColor;
 }
 
 @media (max-width: 760px) {
