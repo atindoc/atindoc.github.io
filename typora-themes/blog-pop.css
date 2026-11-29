@@ -158,8 +158,18 @@ body,
   padding-left: 24px;
 }
 
+/* 序号/圆点跟随列表项自身的文字颜色，而不是写死黑色：焦点模式下
+   base-control.css 会把未聚焦的 li 文字压成灰色，marker 用 currentColor
+   才能一起变灰，否则会出现“灰字配黑序号”。 */
 #write li::marker {
-  color: var(--bp-ink);
+  color: currentColor;
+}
+
+/* 显式兜底：部分 li 的当前项判定在 .md-focus-container 上，上面的
+   currentColor 已足够；这条只处理 base-control.css 用 !important 直接
+   改 li 颜色、但 marker 仍被其它主题规则写死的情况。 */
+.on-focus-mode #write li[cid]:not(.md-focus-container)::marker {
+  color: var(--blur-text-color, #c8c8c8);
 }
 
 #write a {
@@ -188,14 +198,33 @@ body,
   font-style: normal;
 }
 
-/* 正文已经是 700，加粗必须更重才看得出来（900 = Inter Black）。中文字
-   体 Bold→Black 的字面差在 15px 下仍偏小，再补 0.3px 描边把笔画压厚，
-   英文与中文都能一眼分出加粗。 */
+/* 加粗用“深青字 + 青色马克笔底线”的方式强调：颜色比正文重一档，底线
+   借用引用块那条 --bp-blue，视线扫过时能立刻停住，但只压住字的下半截，
+   不像整块高亮那样抢戏。字重仍保持 900，颜色变了就不必再描边，避免
+   彩色字被描得发糊。 */
 #write strong,
 #write b {
-  color: var(--bp-ink);
+  color: #0b6f92;
   font-weight: 900;
-  -webkit-text-stroke: 0.3px currentColor;
+  padding: 0 2px;
+  background: linear-gradient(
+    to top,
+    rgba(72, 219, 251, 0.42) 0,
+    rgba(72, 219, 251, 0.42) 42%,
+    transparent 42%
+  );
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* 焦点模式下未聚焦的段落会整段变灰，底线若还留着就成了灰字下面一道亮
+   青色，比正文还显眼；这里把非当前块的底线收掉，只保留“变灰”这一层
+   弱化。当前块（.md-focus / .md-focus-container）不受影响。 */
+.on-focus-mode #write .md-end-block:not(.md-focus):not(.md-focus-container) strong,
+.on-focus-mode #write .md-end-block:not(.md-focus):not(.md-focus-container) b,
+.on-focus-mode #write li[cid]:not(.md-focus-container) strong,
+.on-focus-mode #write li[cid]:not(.md-focus-container) b {
+  background-image: none;
 }
 
 #write em {
