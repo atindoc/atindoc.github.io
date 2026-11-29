@@ -428,11 +428,18 @@ body:not(.on-focus-mode) #write .md-fences .cm-s-inner span {
   background: var(--bp-blue) !important;
 }
 
-/* ---------- 原生 HTML 块：白底黑字，不做黑色色带 ---------- */
-/* 悬停查看源码、点开编辑时，Typora 会给 rawblock 面板铺上
-   --rawblock-edit-panel-bd。这里统一压成白底，并让源码/编辑器文字
-   保持黑色；焦点模式下颜色交还给 Typora，仍会正常变灰。 */
-#write .md-htmlblock .md-rawblock-container,
+/* ---------- 原生 HTML 块：渲染态保持正文风格 ---------- */
+/* 渲染出来的 HTML 就是正文的一部分：纸色背景、正文黑字，不铺白底
+   也不做黑色色带。悬停时 Typora 会按 .md-rawblock:hover 给容器上
+   底色，这里一并压回透明。 */
+#write .md-htmlblock > .md-rawblock-container:not(.md-raw-html-src),
+#write .md-htmlblock:hover > .md-rawblock-container:not(.md-raw-html-src) {
+  background: transparent !important;
+  color: inherit;
+}
+
+/* 源码 / 编辑面板换成白底黑字，否则原来的黑底会让源码完全看不见。 */
+#write .md-htmlblock .md-rawblock-container.md-raw-html-src,
 #write .md-htmlblock .md-rawblock-control,
 #write .md-htmlblock .CodeMirror,
 #write .md-htmlblock .CodeMirror-scroll,
