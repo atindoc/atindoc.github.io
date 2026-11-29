@@ -195,9 +195,10 @@ body,
 
 /* ---------- 行内代码：白底 + 2px 黑框 ---------- */
 #write code {
-  /* 等宽字体的 descent 比汉字低，如果按基线对齐，2px 黑框会整块
-     沉到字下方。这里把框整体上提 2px，让黑框上沿与汉字顶部齐平。 */
-  padding: 1px 5px;
+  /* 等宽字体的 descent 比汉字低，按基线对齐时黑框整块沉到字下方。
+     上内边距 2px + vertical-align 3px，让框的视觉中心落在汉字墨迹
+     中心（实测框 -16/+5，汉字 -16/+4），两侧留白仍然对称。 */
+  padding: 2px 5px 0;
   border: 2px solid var(--bp-ink);
   border-radius: 0;
   background: #fff;
@@ -206,7 +207,7 @@ body,
   font-size: 1em;
   font-weight: 700;
   line-height: 1.2;
-  vertical-align: 2px;
+  vertical-align: 3px;
   /* 行内代码不允许折行，避免 cnt[i] 被拆成上下两半 */
   white-space: nowrap;
   word-break: keep-all;
@@ -236,24 +237,56 @@ body,
   font-family: var(--bp-mono) !important;
 }
 
-/* ---------- 代码块：白底 + 3px 黑框 ---------- */
+/* ---------- 代码块：白底 + 3px 黑框 + 浏览器同款窗口栏 ---------- */
+/* 站点里的代码块顶部有一条 macOS 窗口栏（红黄绿三个圆点 + 语言名），
+   这里用纯背景渐变画在同一条预格式化块上，不占用行内空间：窗口栏
+   38px + 3px 黑分隔线，正文从 52px 处开始。 */
 #write pre.md-fences,
 #write .md-fences {
   position: relative;
   margin: 0 0 12px;
-  padding: 12px 14px;
+  padding: 52px 16px 14px;
   border: 3px solid var(--bp-ink);
   border-radius: 0;
-  background: #fff;
+  background-color: #fff;
+  background-image:
+    radial-gradient(circle at 17px 19px, #ff5f56 0 5px, transparent 5.5px),
+    radial-gradient(circle at 34px 19px, #ffbd2e 0 5px, transparent 5.5px),
+    radial-gradient(circle at 51px 19px, #27c93f 0 5px, transparent 5.5px),
+    linear-gradient(var(--bp-ink), var(--bp-ink)),
+    linear-gradient(#f2ead8, #f2ead8);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 3px, 100% 38px;
+  background-position: 0 0, 0 0, 0 0, 0 38px, 0 0;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.72;
+  line-height: 1.65;
   tab-size: 4;
   -moz-tab-size: 4;
   white-space: pre;
   overflow-x: auto;
+}
+
+/* 窗口栏里显示围栏语言（Typora 把语言写在 pre 的 lang 属性上） */
+#write pre.md-fences::after,
+#write .md-fences::after {
+  content: attr(lang);
+  position: absolute;
+  top: 0;
+  left: 64px;
+  display: flex;
+  align-items: center;
+  height: 38px;
+  color: #7a6f5c;
+  font-family: var(--bp-mono) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 #write pre.md-fences code,
@@ -282,9 +315,9 @@ body,
   background: transparent;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.72;
+  line-height: 1.65;
 }
 
 #write .md-fences .CodeMirror,
@@ -308,10 +341,11 @@ body,
 #write .md-fences .CodeMirror pre.CodeMirror-line-like,
 #write .md-fences .CodeMirror pre {
   padding: 0;
+  margin: 0;
   font-family: var(--bp-mono) !important;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
-  line-height: 1.72;
+  line-height: 1.65;
   white-space: pre !important;
   word-break: normal !important;
   overflow-wrap: normal !important;
