@@ -615,16 +615,20 @@ body,
   box-shadow: inset 5px 0 0 var(--bp-ink);
 }
 
+/* 选中项和悬停项同一套排印（700、无描边），文字保持清晰；位置只靠
+   左侧黑条提示——再把黑条加宽 2px（内阴影叠在 5px 边框内侧，文字
+   不会左右位移），这样不靠加粗也不会和悬停混淆。 */
 #outline-content .outline-item.outline-item-active,
 #outline-content .outline-item-active > .outline-item {
   background: #fff !important;
   border-left-color: var(--bp-ink) !important;
   color: var(--bp-ink) !important;
+  box-shadow: inset 2px 0 0 var(--bp-ink);
 }
 
 #outline-content .outline-active {
-  font-weight: 900 !important;
-  -webkit-text-stroke: 0.3px currentColor;
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0;
 }
 
 @media (max-width: 760px) {
