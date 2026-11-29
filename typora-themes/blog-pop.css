@@ -62,7 +62,10 @@
   --active-file-text-color: #000;
   --active-file-border-color: #000;
   --side-bar-bg-color: #fdf6e3;
-  --rawblock-edit-panel-bd: #000;
+  /* 原生 HTML / 数学等 raw block 悬停或进入编辑时的面板底色。
+     Typora 默认是浅灰 #f5f6f7；这里必须是浅色，否则源码沿用的
+     黑色正文会变成黑底黑字，完全看不见。 */
+  --rawblock-edit-panel-bd: #fff;
 
   /* Blog Pop 应用字体栈；后面补上浏览器实际落到的字体，
      保证 Typora 与工作台预览逐字一致 */
@@ -423,6 +426,29 @@ body:not(.on-focus-mode) #write .md-fences .cm-s-inner span {
 #write .md-fences .CodeMirror-selected,
 #write .md-fences .CodeMirror-selectedtext {
   background: var(--bp-blue) !important;
+}
+
+/* ---------- 原生 HTML 块：白底黑字，不做黑色色带 ---------- */
+/* 悬停查看源码、点开编辑时，Typora 会给 rawblock 面板铺上
+   --rawblock-edit-panel-bd。这里统一压成白底，并让源码/编辑器文字
+   保持黑色；焦点模式下颜色交还给 Typora，仍会正常变灰。 */
+#write .md-htmlblock .md-rawblock-container,
+#write .md-htmlblock .md-rawblock-control,
+#write .md-htmlblock .CodeMirror,
+#write .md-htmlblock .CodeMirror-scroll,
+#write .md-htmlblock .md-rawblock-input {
+  background: #fff !important;
+}
+
+#write .md-htmlblock .md-raw-html-src-content {
+  color: var(--bp-ink);
+  opacity: 1;
+}
+
+/* 源码面板给一条黑色内描边，白底不会和纸色背景糊在一起，
+   用 inset 阴影而不是 border，避免悬停时整块高度跳动。 */
+#write .md-htmlblock > .md-rawblock-container.md-raw-html-src {
+  box-shadow: inset 0 0 0 2px var(--bp-ink);
 }
 
 /* ---------- 表格 ---------- */
