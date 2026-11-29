@@ -99,12 +99,12 @@ body,
   caret-color: var(--bp-ink);
 }
 
-/* ---------- 标题：深青字 + 青色马克笔底线 ---------- */
-/* 标题沿用 **加粗** 那套记号（深青字 + 压住下半截的青色底线），让整篇
-   笔记在扫读时先看到一条条蓝线，再落到正文。块级元素没法像行内元素那
-   样按行铺背景，所以用 width: fit-content 把盒子收到文字宽度；底线高
-   度写死 0.42em 而不是百分比，标题即使折成两行，也只是一条贴着底部的
-   细带，不会被拉成半屏高亮。 */
+/* ---------- 标题：黄色马克笔涂刷 ---------- */
+/* 一笔扫过去：主笔触从字的顶缘一直盖到基线下方，上下两条边各自游走，
+   左端落笔略沉、右端收成干刷尖锋，中间再叠一道极淡的二次回笔，边缘
+   就不齐成一条直线。横向不透明度从落笔处到收笔处缓慢降低，像墨越走
+   越干（#FEDD95 的观感）。background-size 固定成 100% 1.2em 并竖向
+   重复，标题折成几行时每一行都各有一道笔触，而不是只剩整块底部一条。 */
 #write h1,
 #write h2,
 #write h3,
@@ -113,27 +113,25 @@ body,
 #write h6 {
   width: fit-content;
   max-width: 100%;
-  /* 只留右侧 2px：左边缘仍和正文严格对齐，底线向右多探出一点。 */
+  /* 笔触在 SVG 里向两端收尖，不再靠 padding 探出盒子；右侧留 2px
+     让笔尖稍微越出字尾。左边缘严格对齐正文。 */
   padding: 0 2px 0 0;
-  color: #0b6f92;
+  color: var(--bp-ink);
   font-family: var(--bp-sans) !important;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
   border: 0;
-  background-image: linear-gradient(
-    rgba(72, 219, 251, 0.42),
-    rgba(72, 219, 251, 0.42)
-  );
-  background-repeat: no-repeat;
-  /* line-height 1.2 时字形盒上下各留 0.1em 行距；把底线从盒子底边
-     上移这 0.1em，正好压住字形下半截，跟加粗的底线同高。 */
-  background-position: 0 calc(100% - 0.1em);
-  background-size: 100% 0.42em;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox='0%200%20400%2040'%20preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient%20id='g0'%20gradientUnits='userSpaceOnUse'%20x1='-1'%20y1='0'%20x2='387'%20y2='0'%3E%3Cstop%20offset='0'%20stop-color='%23feca57'%20stop-opacity='0.02'%2F%3E%3Cstop%20offset='0.035'%20stop-color='%23feca57'%20stop-opacity='0.34'%2F%3E%3Cstop%20offset='0.13'%20stop-color='%23feca57'%20stop-opacity='0.56'%2F%3E%3Cstop%20offset='0.50'%20stop-color='%23feca57'%20stop-opacity='0.52'%2F%3E%3Cstop%20offset='0.88'%20stop-color='%23feca57'%20stop-opacity='0.44'%2F%3E%3Cstop%20offset='0.97'%20stop-color='%23feca57'%20stop-opacity='0.26'%2F%3E%3Cstop%20offset='1'%20stop-color='%23feca57'%20stop-opacity='0.06'%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id='p0'%3E%3Cstop%20offset='0'%20stop-color='black'%20stop-opacity='0.2'%2F%3E%3Cstop%20offset='0.5'%20stop-color='black'%20stop-opacity='0.09'%2F%3E%3Cstop%20offset='1'%20stop-color='black'%20stop-opacity='0'%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id='p1'%3E%3Cstop%20offset='0'%20stop-color='black'%20stop-opacity='0.18'%2F%3E%3Cstop%20offset='0.5'%20stop-color='black'%20stop-opacity='0.081'%2F%3E%3Cstop%20offset='1'%20stop-color='black'%20stop-opacity='0'%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id='p2'%3E%3Cstop%20offset='0'%20stop-color='black'%20stop-opacity='0.2'%2F%3E%3Cstop%20offset='0.5'%20stop-color='black'%20stop-opacity='0.09'%2F%3E%3Cstop%20offset='1'%20stop-color='black'%20stop-opacity='0'%2F%3E%3C%2FradialGradient%3E%3Cmask%20id='m'%20maskUnits='userSpaceOnUse'%20x='0'%20y='0'%20width='400'%20height='40'%3E%3Crect%20x='0'%20y='0'%20width='400'%20height='40'%20fill='white'%2F%3E%3Cpath%20d='M118.0,19.2%20Q124.0,19.3%20127.0,19.3%20Q130.0,19.2%20133.0,19.0%20Q136.0,18.8%20139.0,18.7%20Q142.0,18.6%20145.0,18.6%20Q148.0,18.6%20151.0,18.8%20Q154.0,19.0%20157.0,19.2%20Q160.0,19.5%20163.0,19.8%20Q166.0,20.0%20166.0,20.5%20Q166.0,21.0%20163.0,20.8%20Q160.0,20.6%20157.0,20.4%20Q154.0,20.1%20151.0,20.0%20Q148.0,19.9%20145.0,19.9%20Q142.0,19.9%20139.0,20.1%20Q136.0,20.3%20133.0,20.5%20Q130.0,20.7%20127.0,20.8%20Q124.0,21.0%20121.0,20.9%20L118.0,20.9'%20fill='black'%2F%3E%3Cpath%20d='M268.0,29.7%20Q273.5,29.3%20276.2,29.2%20Q279.0,29.0%20281.8,29.0%20Q284.5,29.0%20287.2,29.1%20Q290.0,29.2%20292.8,29.5%20Q295.5,29.8%20298.2,30.0%20Q301.0,30.3%20303.8,30.4%20Q306.5,30.5%20309.2,30.5%20Q312.0,30.5%20312.0,30.9%20Q312.0,31.4%20309.2,31.4%20Q306.5,31.5%20303.8,31.4%20Q301.0,31.3%20298.2,31.1%20Q295.5,30.9%20292.8,30.7%20Q290.0,30.4%20287.2,30.3%20Q284.5,30.2%20281.8,30.3%20Q279.0,30.4%20276.2,30.6%20Q273.5,30.7%20270.8,31.0%20L268.0,31.2'%20fill='black'%2F%3E%3Cellipse%20cx='74'%20cy='24.0'%20rx='44'%20ry='5.5'%20fill='url(%23p0)'%20transform='rotate(-3%2074%2024.0)'%2F%3E%3Cellipse%20cx='250'%20cy='26.0'%20rx='50'%20ry='6.0'%20fill='url(%23p1)'%20transform='rotate(2%20250%2026.0)'%2F%3E%3Cellipse%20cx='348'%20cy='23.0'%20rx='32'%20ry='4.5'%20fill='url(%23p2)'%20transform='rotate(-2%20348%2023.0)'%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Cg%20mask='url(%23m)'%3E%3Cpath%20d='M7.2,8.0%20Q21.6,5.5%2029.4,5.0%20Q37.2,4.4%2045.0,4.9%20Q52.8,5.5%2060.5,5.2%20Q68.3,5.0%2076.1,5.6%20Q83.9,6.2%2091.7,6.4%20Q99.5,6.5%20107.3,5.3%20Q115.1,4.1%20122.9,4.0%20Q130.7,3.9%20138.5,3.5%20Q146.2,3.1%20154.0,2.8%20Q161.8,2.5%20169.6,3.5%20Q177.4,4.5%20185.2,4.2%20Q193.0,3.9%20200.8,3.5%20Q208.6,3.1%20216.4,3.1%20Q224.2,3.0%20232.0,2.1%20Q239.8,1.1%20247.5,1.5%20Q255.3,1.8%20263.1,2.7%20Q270.9,3.5%20278.7,3.4%20Q286.5,3.4%20294.3,4.1%20Q302.1,4.7%20309.9,4.3%20Q317.7,4.0%20325.5,3.0%20Q333.2,2.0%20341.0,2.4%20Q348.8,2.7%20356.6,2.6%20Q364.4,2.4%20372.2,2.8%20Q380.0,3.1%20380.5,9.5%20Q381.0,15.9%20381.1,22.2%20Q381.2,28.6%20372.8,29.3%20Q364.4,30.0%20356.6,29.7%20Q348.8,29.5%20341.0,29.8%20Q333.2,30.2%20325.5,29.9%20Q317.7,29.6%20309.9,29.4%20Q302.1,29.3%20294.3,30.2%20Q286.5,31.2%20278.7,31.3%20Q270.9,31.4%20263.1,31.7%20Q255.3,31.9%20247.5,32.2%20Q239.8,32.4%20232.0,31.6%20Q224.2,30.7%20216.4,30.8%20Q208.6,30.9%20200.8,31.3%20Q193.0,31.7%20185.2,31.8%20Q177.4,31.8%20169.6,32.8%20Q161.8,33.7%20154.0,33.7%20Q146.2,33.7%20138.5,33.1%20Q130.7,32.5%20122.9,32.6%20Q115.1,32.7%20107.3,32.1%20Q99.5,31.5%2091.7,31.7%20Q83.9,31.8%2076.1,32.5%20Q68.3,33.3%2060.5,32.9%20Q52.8,32.5%2045.0,32.6%20Q37.2,32.6%2029.4,32.3%20Q21.6,32.1%2013.8,31.2%20L6.0,30.4'%20fill='%23feca57'%20opacity='0.1'%2F%3E%3Cpath%20d='M0.2,15.4%20Q11.9,9.7%2018.4,9.6%20Q24.9,9.6%2031.3,9.5%20Q37.8,9.3%2044.3,8.1%20Q50.7,6.9%2057.2,6.3%20Q63.7,5.7%2070.1,6.3%20Q76.6,7.0%2083.1,6.9%20Q89.5,6.8%2096.0,6.5%20Q102.5,6.1%20108.9,7.1%20Q115.4,8.1%20121.9,8.5%20Q128.3,9.0%20134.8,7.6%20Q141.3,6.2%20147.7,5.5%20Q154.2,4.7%20160.7,5.1%20Q167.1,5.5%20173.6,5.1%20Q180.1,4.8%20186.5,4.7%20Q193.0,4.5%20199.5,5.4%20Q205.9,6.3%20212.4,6.7%20Q218.9,7.1%20225.3,6.7%20Q231.8,6.3%20238.3,6.3%20Q244.7,6.3%20251.2,5.8%20Q257.7,5.3%20264.1,4.3%20Q270.6,3.3%20277.1,3.7%20Q283.5,4.1%20290.0,5.1%20Q296.5,6.1%20302.9,5.9%20Q309.4,5.7%20315.9,5.7%20Q322.3,5.8%20328.8,6.8%20Q335.3,7.8%20341.7,7.4%20Q348.2,6.9%20354.7,5.5%20Q361.1,4.2%20367.6,4.2%20Q374.1,4.3%20380.5,3.5%20Q387.0,2.6%20388.5,8.5%20Q390.0,14.4%20389.1,22.7%20Q388.2,31.0%20381.1,31.5%20Q374.1,32.0%20367.6,32.4%20Q361.1,32.7%20354.7,32.4%20Q348.2,32.1%20341.7,31.7%20Q335.3,31.3%20328.8,32.0%20Q322.3,32.7%20315.9,33.3%20Q309.4,34.0%20302.9,34.1%20Q296.5,34.3%20290.0,34.8%20Q283.5,35.3%20277.1,35.2%20Q270.6,35.2%20264.1,34.3%20Q257.7,33.4%20251.2,33.4%20Q244.7,33.4%20238.3,34.0%20Q231.8,34.6%20225.3,34.3%20Q218.9,34.1%20212.4,34.2%20Q205.9,34.3%20199.5,35.5%20Q193.0,36.7%20186.5,36.8%20Q180.1,37.0%20173.6,36.0%20Q167.1,35.0%20160.7,34.9%20Q154.2,34.7%20147.7,34.9%20Q141.3,35.1%20134.8,34.6%20Q128.3,34.2%20121.9,34.3%20Q115.4,34.4%20108.9,35.2%20Q102.5,36.0%2096.0,36.1%20Q89.5,36.2%2083.1,36.2%20Q76.6,36.1%2070.1,36.2%20Q63.7,36.3%2057.2,35.6%20Q50.7,34.8%2044.3,34.1%20Q37.8,33.3%2031.3,33.8%20Q24.9,34.3%2018.4,34.8%20Q11.9,35.2%205.5,35.8%20L-1.0,36.3'%20fill='url(%23g0)'%20opacity='0.94'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  background-repeat: repeat-y;
+  /* 一格正好一行：字形盒上下各 0.1em 行距，笔触覆盖字的大部分高度，
+     只在上下各留一线纸色，看起来才像马克笔扫过整行。 */
+  background-position: 0 0;
+  background-size: 100% 1.2em;
 }
 
-/* 标题里再写 **加粗** 时，字已经和标题同色，只保留 900 的厚度，不再
-   叠第二条底线（两条线错开一点反而像重影）。 */
+/* 标题里再写 **加粗** 时，沿用标题的墨色，只保留 900 的厚度，不再叠
+   一条青色底线（黄笔触上再压蓝线会脏）。 */
 #write h1 strong,
 #write h1 b,
 #write h2 strong,
@@ -151,8 +149,8 @@ body,
   background-image: none;
 }
 
-/* 焦点模式下未聚焦的标题会整块变灰，亮青底线若留着就成了灰字配蓝带；
-   这里只收掉底线，变灰交给 base-control.css。 */
+/* 焦点模式下未聚焦的标题会整块变灰，亮黄笔触若留着就成了灰字配黄带；
+   这里只收掉笔触，变灰交给 base-control.css。 */
 .on-focus-mode #write .md-end-block.md-heading:not(.md-focus):not(.md-focus-container) {
   background-image: none;
 }
@@ -353,7 +351,9 @@ body,
   background-repeat: no-repeat;
   background-size: 100% 38px;
   background-position: 0 0;
-  color: var(--bp-ink);
+  /* One Light 的前景色是柔和的炭灰，不是纯黑：白底上连排等宽字用
+     纯黑会觉得糊成一团，退到 #383a42 之后，彩色 token 才浮得出来。 */
+  color: #383a42;
   font-family: var(--bp-mono) !important;
   font-size: 15px;
   font-weight: 700;
@@ -408,7 +408,7 @@ body,
   min-height: 0;
   padding: 0;
   background: transparent;
-  color: var(--bp-ink);
+  color: #383a42;
   font-family: var(--bp-mono) !important;
   font-size: 15px;
   font-weight: 700;
@@ -454,7 +454,8 @@ body,
 
 #write .md-fences .CodeMirror-linenumber {
   padding: 0 10px 0 0;
-  color: var(--bp-ink);
+  /* 行号退到注释灰，别和代码正文抢注意力。 */
+  color: #a0a1a7;
   font-size: 12px;
 }
 
@@ -543,59 +544,81 @@ body,
   color: var(--bp-ink);
 }
 
-/* ---------- 代码语法配色：只上色，不铺高亮块 ---------- */
-/* 关键字直接借用标题/加粗的深青，扫代码时先看到它；字符串绿、数字洋红、
-   注释灰斜体，函数与内建名用蓝，meta/类型用紫，变量和运算符维持墨色。
+/* ---------- 代码语法配色：One Light ---------- */
+/* 换成 Atom 的 One Light：紫关键字、蓝函数名、绿字符串、琥珀色数字与
+   属性、灰斜体注释，前景统一用 #383a42 的炭灰。全部落在白底上，和
+   Typora 的纸色、粗黑边框相处得比深色主题自然（用户明确要保留白底）。
    这里刻意不写 background / border，代码区只是“换了颜色的等宽字”，
    不沾马克笔。 */
-#write .md-fences .cm-s-inner .cm-keyword,
-#write .md-fences .cm-s-inner .cm-atom,
+#write .md-fences .cm-s-inner .cm-keyword {
+  color: #a626a4;
+}
+
+/* true / false / null 这类字面量在 One Light 里是青蓝色，和关键字区分开 */
+#write .md-fences .cm-s-inner .cm-atom {
+  color: #0184bb;
+}
+
+/* HTML 标签用珊瑚红，属性名回到琥珀色 */
 #write .md-fences .cm-s-inner .cm-tag {
-  color: #0b6f92;
+  color: #e45649;
 }
 
 #write .md-fences .cm-s-inner .cm-number {
-  color: #d130a5;
+  color: #986801;
 }
 
-#write .md-fences .cm-s-inner .cm-def,
-#write .md-fences .cm-s-inner .cm-builtin,
-#write .md-fences .cm-s-inner .cm-variable-2 {
-  color: #005cc5;
+#write .md-fences .cm-s-inner .cm-def {
+  color: #4078f2;
 }
 
+#write .md-fences .cm-s-inner .cm-builtin {
+  color: #c18401;
+}
+
+#write .md-fences .cm-s-inner .cm-variable-2,
 #write .md-fences .cm-s-inner .cm-variable-3,
-#write .md-fences .cm-s-inner .cm-attribute,
-#write .md-fences .cm-s-inner .cm-meta,
-#write .md-fences .cm-s-inner .cm-qualifier {
-  color: #8b3c9b;
+#write .md-fences .cm-s-inner .cm-attribute {
+  color: #986801;
+}
+
+/* 类型 / 限定符用深黄，和函数蓝、关键字紫三者互相拉开 */
+#write .md-fences .cm-s-inner .cm-qualifier,
+#write .md-fences .cm-s-inner .cm-type {
+  color: #c18401;
+}
+
+/* CodeMirror 的 HTML 模式把 <!-- --> 记成 cm-meta，One Light 的 meta 蓝
+   放到这里会变成蓝注释，所以 meta 跟注释共用同一个灰。 */
+#write .md-fences .cm-s-inner .cm-meta {
+  color: #a0a1a7;
 }
 
 #write .md-fences .cm-s-inner .cm-string,
 #write .md-fences .cm-s-inner .cm-string-2 {
-  color: #22863a;
+  color: #50a14f;
 }
 
 #write .md-fences .cm-s-inner .cm-comment {
-  color: #677886;
-  /* 下方那条通用规则会压掉斜体，注释在这里单独开回来；多一个
-     .cm-comment 类，具体度比通用规则高。 */
-  font-style: italic !important;
+  color: #a0a1a7;
+  /* One Light 的注释是斜体，但中文注释斜体会被合成，落到一款衬线
+     兜底字体上，和整段等宽字完全不是一套。这里保持正体，只留灰。 */
 }
 
+/* 普通变量、属性、运算符跟着前景走，不额外上色，代码才不至于花掉 */
 #write .md-fences .cm-s-inner .cm-variable,
 #write .md-fences .cm-s-inner .cm-property,
 #write .md-fences .cm-s-inner .cm-operator {
-  color: var(--bp-ink);
+  color: #383a42;
 }
 
 #write .md-fences .cm-s-inner .cm-bracket {
-  color: #43525f;
+  color: #383a42;
 }
 
-/* 括号配对默认是荧光绿，和这套配色打架，收成关键字蓝；不配对才用珊瑚红。 */
+/* 括号配对用函数蓝，比默认的荧光绿安静；不配对才用珊瑚红。 */
 #write .md-fences .cm-s-inner .CodeMirror-matchingbracket {
-  color: #0b6f92;
+  color: #4078f2;
 }
 
 #write .md-fences .cm-s-inner .CodeMirror-nonmatchingbracket {
@@ -606,7 +629,7 @@ body,
 #write .md-fences .cm-s-inner .cm-header,
 #write .md-fences .cm-s-inner .cm-quote,
 #write .md-fences .cm-s-inner .cm-hr {
-  color: #677886;
+  color: #a0a1a7;
 }
 
 /* 上面所有 token 规则都故意不带 !important：焦点模式下 base-control.css
@@ -625,7 +648,8 @@ body,
 
 #write .md-fences .CodeMirror-selected,
 #write .md-fences .CodeMirror-selectedtext {
-  background: var(--bp-blue) !important;
+  /* 选中态用半透明蓝，不把彩色 token 整个盖掉。 */
+  background: rgba(72, 219, 251, 0.45) !important;
 }
 
 /* ---------- 原生 HTML 块：渲染态保持正文风格 ---------- */
