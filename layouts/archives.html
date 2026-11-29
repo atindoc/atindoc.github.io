@@ -1,6 +1,7 @@
 {{- define "main" }}
 {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- $groups := $pages.GroupByDate "2006" }}
+{{- $paginator := .Paginate $pages 30 }}
+{{- $groups := $paginator.Pages.GroupByDate "2006" }}
 
 <div class="archive-layout">
   <div class="archive-page">
@@ -46,4 +47,5 @@
   </aside>
 </div>
 
+{{ partial "home_pagination.html" $paginator }}
 {{- end }}
