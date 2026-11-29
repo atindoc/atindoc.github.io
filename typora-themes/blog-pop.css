@@ -99,19 +99,62 @@ body,
   caret-color: var(--bp-ink);
 }
 
-/* ---------- 标题：与预览一致，无衬线、全黑、无分隔线 ---------- */
+/* ---------- 标题：深青字 + 青色马克笔底线 ---------- */
+/* 标题沿用 **加粗** 那套记号（深青字 + 压住下半截的青色底线），让整篇
+   笔记在扫读时先看到一条条蓝线，再落到正文。块级元素没法像行内元素那
+   样按行铺背景，所以用 width: fit-content 把盒子收到文字宽度；底线高
+   度写死 0.42em 而不是百分比，标题即使折成两行，也只是一条贴着底部的
+   细带，不会被拉成半屏高亮。 */
 #write h1,
 #write h2,
 #write h3,
 #write h4,
 #write h5,
 #write h6 {
-  color: var(--bp-ink);
+  width: fit-content;
+  max-width: 100%;
+  /* 只留右侧 2px：左边缘仍和正文严格对齐，底线向右多探出一点。 */
+  padding: 0 2px 0 0;
+  color: #0b6f92;
   font-family: var(--bp-sans) !important;
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0;
   border: 0;
+  background-image: linear-gradient(
+    rgba(72, 219, 251, 0.42),
+    rgba(72, 219, 251, 0.42)
+  );
+  background-repeat: no-repeat;
+  /* line-height 1.2 时字形盒上下各留 0.1em 行距；把底线从盒子底边
+     上移这 0.1em，正好压住字形下半截，跟加粗的底线同高。 */
+  background-position: 0 calc(100% - 0.1em);
+  background-size: 100% 0.42em;
+}
+
+/* 标题里再写 **加粗** 时，字已经和标题同色，只保留 900 的厚度，不再
+   叠第二条底线（两条线错开一点反而像重影）。 */
+#write h1 strong,
+#write h1 b,
+#write h2 strong,
+#write h2 b,
+#write h3 strong,
+#write h3 b,
+#write h4 strong,
+#write h4 b,
+#write h5 strong,
+#write h5 b,
+#write h6 strong,
+#write h6 b {
+  padding: 0;
+  color: inherit;
+  background-image: none;
+}
+
+/* 焦点模式下未聚焦的标题会整块变灰，亮青底线若留着就成了灰字配蓝带；
+   这里只收掉底线，变灰交给 base-control.css。 */
+.on-focus-mode #write .md-end-block.md-heading:not(.md-focus):not(.md-focus-container) {
+  background-image: none;
 }
 
 #write h1 {
@@ -500,22 +543,79 @@ body,
   color: var(--bp-ink);
 }
 
-/* 预览里的代码是纯黑等宽，不留语法配色。焦点模式下必须让出 color，
-   否则这里的 !important 比 base-control.css 的变灰规则更具体，整块
-   代码在焦点模式里仍然全黑，看起来像“焦点模式对代码不生效”。 */
+/* ---------- 代码语法配色：只上色，不铺高亮块 ---------- */
+/* 关键字直接借用标题/加粗的深青，扫代码时先看到它；字符串绿、数字洋红、
+   注释灰斜体，函数与内建名用蓝，meta/类型用紫，变量和运算符维持墨色。
+   这里刻意不写 background / border，代码区只是“换了颜色的等宽字”，
+   不沾马克笔。 */
+#write .md-fences .cm-s-inner .cm-keyword,
+#write .md-fences .cm-s-inner .cm-atom,
+#write .md-fences .cm-s-inner .cm-tag {
+  color: #0b6f92;
+}
+
+#write .md-fences .cm-s-inner .cm-number {
+  color: #d130a5;
+}
+
+#write .md-fences .cm-s-inner .cm-def,
+#write .md-fences .cm-s-inner .cm-builtin,
+#write .md-fences .cm-s-inner .cm-variable-2 {
+  color: #005cc5;
+}
+
+#write .md-fences .cm-s-inner .cm-variable-3,
+#write .md-fences .cm-s-inner .cm-attribute,
+#write .md-fences .cm-s-inner .cm-meta,
+#write .md-fences .cm-s-inner .cm-qualifier {
+  color: #8b3c9b;
+}
+
+#write .md-fences .cm-s-inner .cm-string,
+#write .md-fences .cm-s-inner .cm-string-2 {
+  color: #22863a;
+}
+
+#write .md-fences .cm-s-inner .cm-comment {
+  color: #677886;
+  /* 下方那条通用规则会压掉斜体，注释在这里单独开回来；多一个
+     .cm-comment 类，具体度比通用规则高。 */
+  font-style: italic !important;
+}
+
+#write .md-fences .cm-s-inner .cm-variable,
+#write .md-fences .cm-s-inner .cm-property,
+#write .md-fences .cm-s-inner .cm-operator {
+  color: var(--bp-ink);
+}
+
+#write .md-fences .cm-s-inner .cm-bracket {
+  color: #43525f;
+}
+
+/* 括号配对默认是荧光绿，和这套配色打架，收成关键字蓝；不配对才用珊瑚红。 */
+#write .md-fences .cm-s-inner .CodeMirror-matchingbracket {
+  color: #0b6f92;
+}
+
+#write .md-fences .cm-s-inner .CodeMirror-nonmatchingbracket {
+  color: var(--bp-coral);
+}
+
+#write .md-fences .cm-s-inner .cm-link,
+#write .md-fences .cm-s-inner .cm-header,
+#write .md-fences .cm-s-inner .cm-quote,
+#write .md-fences .cm-s-inner .cm-hr {
+  color: #677886;
+}
+
+/* 上面所有 token 规则都故意不带 !important：焦点模式下 base-control.css
+   那句 `color: #C8C8C8 !important` 才能盖住它们，未聚焦的代码块整块
+   变灰；聚焦代码块里也只有当前行留配色，其余行仍是灰的。代价是需要
+   在这里统一压掉 CodeMirror 自带的斜体，否则部分语言的注释会变成
+   粗斜体，和标题的端正感冲突。 */
 #write .md-fences .cm-s-inner span {
   font-style: normal !important;
-}
-
-body:not(.on-focus-mode) #write .md-fences .cm-s-inner span {
-  color: var(--bp-ink) !important;
-}
-
-/* 焦点模式下 CodeMirror 会给当前行重新上语法色（紫/绿），这里把聚焦
-   代码块的当前行压回主题黑，其余行继续由 Typora 变灰。 */
-.on-focus-mode #write .md-fences.md-focus .CodeMirror-activeline span,
-.on-focus-mode #write .md-fences.md-focus .CodeMirror-activeline span * {
-  color: var(--bp-ink) !important;
 }
 
 /* 顶栏语言名是我们自己写的颜色，焦点模式下跟着未聚焦的块一起变灰 */
