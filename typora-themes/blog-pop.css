@@ -390,14 +390,85 @@ body,
   border-left: 2px solid var(--bp-ink);
 }
 
-/* 语言标签：安静地贴在框内 */
+/* 语言输入框：Typora 默认把它浮在代码块右下角（bottom:-2.5em,
+   float:right），光标进入代码区就会冒出来，压住最后一行代码。这里把
+   它搬进顶栏 38px 的语言位置，和未聚焦时的 ::after 语言名完全重合：
+   进代码区后点左上角的语言名即可直接改语言（python / go / java…），
+   右下角不再有任何悬浮框。 */
 #write .md-fences .code-tooltip {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  left: 12px;
+  right: auto;
+  float: none;
+  z-index: 3;
+  height: 38px;
+  margin: 0;
+  padding: 0;
   border: 0;
-  box-shadow: none;
+  border-radius: 0;
   background: transparent;
-  color: var(--bp-ink);
+  box-shadow: none;
+  color: #7a6f5c;
   font-family: var(--bp-mono) !important;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 38px;
+  text-align: left;
+}
+
+/* 输入框本身去掉基础样式里的 140px 最小宽度和居中，改成和顶栏语言名
+   一样的等宽小字；文字左边缘落在 16px，与 ::after 的语言名对齐。 */
+#write .md-fences .code-tooltip .ty-cm-lang-input {
+  display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #7a6f5c;
+  font-family: var(--bp-mono) !important;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 38px;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+  caret-color: var(--bp-ink);
+  vertical-align: top;
+}
+
+/* 没写语言的围栏也留一小块可点的位置，不然顶栏空白不知道能点。 */
+#write .md-fences .code-tooltip .ty-cm-lang-input:empty {
+  min-width: 4ch;
+}
+
+#write .md-fences .code-tooltip .ty-cm-lang-input:empty::before {
+  content: "LANG";
+  opacity: 0.5;
+}
+
+/* 悬停 / 编辑中给一点点底色提示这里可以点，不画边框不描边。 */
+#write .md-fences .code-tooltip .ty-cm-lang-input:hover,
+#write .md-fences .code-tooltip .ty-cm-lang-input:focus {
+  outline: 0;
+  box-shadow: none;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--bp-ink);
+}
+
+/* 聚焦时输入框已经顶替了语言名，隐藏 ::after，避免同一位置叠出两份。
+   聚焦代码块在焦点模式下保持正常墨色，不要跟着未聚焦块一起变灰。 */
+#write .md-fences.md-focus::after,
+#write .md-fences:focus-within::after {
+  opacity: 0;
+}
+
+.on-focus-mode #write .md-fences.md-focus .code-tooltip .ty-cm-lang-input {
+  color: var(--bp-ink);
 }
 
 /* 预览里的代码是纯黑等宽，不留语法配色。焦点模式下必须让出 color，
