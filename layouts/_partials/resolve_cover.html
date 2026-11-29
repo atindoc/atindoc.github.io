@@ -8,7 +8,9 @@
     {{- $out = .RelPermalink -}}
   {{- else -}}
     {{- if and $page.File (fileExists (printf "content/%s%s" $page.File.Dir .)) -}}
-      {{- $out = printf "%s%s" $page.RelPermalink . -}}
+      {{- /* 非页面包的同目录资源按 content 下的真实目录发布；页面设置了
+             自定义 url 时，不能用 RelPermalink 拼接，否则会指向不存在的文件。 */ -}}
+      {{- $out = printf "/%s%s" $page.File.Dir . -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

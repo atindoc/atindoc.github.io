@@ -10,7 +10,7 @@ mkdir -p "$app_dir"
 root_dir="$(pwd)"
 sed \
   -e "s#^Exec=.*#Exec=$root_dir/sh/blog-pop-app.sh#" \
-  -e "s#^Icon=.*#Icon=$root_dir/static/img/blog-pop.svg#" \
+  -e "s#^Icon=.*#Icon=$root_dir/static/img/blog-pop.png#" \
   desktop/blog-pop.desktop >"$desktop_file"
 chmod 755 sh/blog-pop-app.sh
 chmod 644 "$desktop_file"

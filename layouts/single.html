@@ -1,6 +1,10 @@
 {{- define "main" }}
 {{- $toc := .TableOfContents }}
 {{- $hasToc := and (.Param "ShowToc") (findRE "<li" $toc 1) }}
+{{- $page := . }}
+{{- $cover := "" }}
+{{- with .Params.cover }}{{ with .image }}{{ $cover = . }}{{ end }}{{ end }}
+{{- $cover = partial "resolve_cover.html" (dict "page" $page "cover" $cover) }}
 
 {{- /* ---------- 推荐阅读 ---------- */}}
 {{- $others := where site.RegularPages "Type" "in" site.Params.mainSections }}
@@ -16,7 +20,7 @@
 {{- if eq (len $related) 0 }}{{ $related = first 2 $others }}{{ end }}
 
 <article class="post-single">
-  <div class="post-hero">
+  <div class="post-hero"{{ with $cover }} style="background-image: url('{{ if hasPrefix . "http" }}{{ . }}{{ else }}{{ . | relURL }}{{ end }}');"{{ end }}>
     <div class="post-hero-inner">
       <h1 class="post-title entry-hint-parent">
         {{ .Title }}

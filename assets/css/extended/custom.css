@@ -2315,14 +2315,13 @@ html[data-theme="dark"] .friend-intro {
     z-index: 1;
 }
 
-/* 文章页顶部只用站点背景图，不再使用文章封面；标题卡片直接压在背景上 */
+/* 文章页顶部优先显示文章封面；没有封面时仍透出站点背景。 */
 .post-hero {
-    background-image: none;
     background-color: transparent !important;
     min-height: clamp(290px, 41vh, 420px);
 }
 .post-hero::after {
-    display: none !important;
+    display: block;
 }
 
 

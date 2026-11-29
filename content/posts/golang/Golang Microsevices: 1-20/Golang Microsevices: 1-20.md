@@ -189,4 +189,45 @@ default:
 }
 ```
 
-原因: `errorsChan` 是无缓冲/ 缓冲不足的 channel
+原因: 
+
+`errorsChan` 是无缓冲/ 缓冲不足的 channel
+
+### 一种重要的pattern
+
+**work pool pattern**
+
+Go 语言中经典的 "Wooker Pool" + "Goroutine" + "Channel" 例子.
+
+1. 何使用goroutine
+2. 如何使用channel 传递信息
+3. 如何创建多个worker 分析任务
+
+
+
+## 18. Maps
+
+
+
+## 19. Map Concurrency & Mutexes
+
+Reason: Maps in go are not concurrent safe
+
+1. Implement Mutexes
+2. Create functional and immutable code.
+
+
+
+
+
+## 21. Windows User Setup
+
+Skip
+
+
+
+## 22. Mac-Linux Setup
+
+
+
+docker -> Kubernetes -> minikube
