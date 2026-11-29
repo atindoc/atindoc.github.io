@@ -219,10 +219,9 @@ body,
 
 /* ---------- 行内代码：白底 + 2px 黑框 ---------- */
 #write code {
-  /* 等宽字体的 descent 比汉字低，按基线对齐时黑框整块沉到字下方。
-     上内边距 2px + vertical-align 3px，让框的视觉中心落在汉字墨迹
-     中心（实测框 -16/+5，汉字 -16/+4），两侧留白仍然对称。 */
-  padding: 2px 5px 0;
+  /* 行内代码里的字必须和前后正文落在同一条基线上：vertical-align 归 0，
+     上下内边距对称，框只是“包”在字外面，不再把字整体抬高。 */
+  padding: 2px 5px;
   border: 2px solid var(--bp-ink);
   border-radius: 0;
   background: #fff;
@@ -231,7 +230,7 @@ body,
   font-size: 1em;
   font-weight: 700;
   line-height: 1.2;
-  vertical-align: 3px;
+  vertical-align: 0;
   /* 行内代码不允许折行，避免 cnt[i] 被拆成上下两半 */
   white-space: nowrap;
   word-break: keep-all;
@@ -249,7 +248,8 @@ body,
   background: #fff;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
-  font-size: 12.5px;
+  /* front matter 用和代码块一样大的字号，读起来不再像脚注 */
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.72;
   white-space: pre-wrap;
@@ -263,8 +263,9 @@ body,
 
 /* ---------- 代码块：白底 + 3px 黑框 + 顶栏语言名 ---------- */
 /* 站点里的代码块顶部有一条 38px 的浅色栏，里面只写语言名（不再画
-   红黄绿三个圆点）。用背景渐变画出来，不占行内空间：窗口栏 38px +
-   3px 黑分隔线，正文区从 52px 处开始。 */
+   红黄绿三个圆点）。色带下面不再加横线，代码区从 38px 处开始。
+   外层这里不能 overflow-x:auto，否则绝对定位的语言名会跟着长行一起
+   滚走；横向滚动交给内层 .CodeMirror-scroll。 */
 #write pre.md-fences,
 #write .md-fences {
   position: relative;
@@ -273,12 +274,10 @@ body,
   border: 3px solid var(--bp-ink);
   border-radius: 0;
   background-color: #fff;
-  background-image:
-    linear-gradient(var(--bp-ink), var(--bp-ink)),
-    linear-gradient(#f2ead8, #f2ead8);
+  background-image: linear-gradient(#f2ead8, #f2ead8);
   background-repeat: no-repeat;
-  background-size: 100% 3px, 100% 38px;
-  background-position: 0 38px, 0 0;
+  background-size: 100% 38px;
+  background-position: 0 0;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
   font-size: 15px;
@@ -287,7 +286,7 @@ body,
   tab-size: 4;
   -moz-tab-size: 4;
   white-space: pre;
-  overflow-x: auto;
+  overflow: visible;
 }
 
 /* 顶栏左侧显示围栏语言（Typora 把语言写在 pre 的 lang 属性上） */
@@ -492,8 +491,18 @@ body,
   color: var(--bp-ink) !important;
 }
 
+/* 只有“当前选中的那个标签”下方才有黑条。Typora 自身只给
+   #typora-sidebar.active-tab-files / .active-tab-outline / .ty-show-search
+   下的对应 .info-panel-tab-border 上色，这里保持同样的条件，其余默认透明；
+   以前无条件上色，导致每个标签下方都有一条黑条。 */
 #typora-sidebar .info-panel-tab .info-panel-tab-border {
   height: 4px;
+  background: transparent !important;
+}
+
+#typora-sidebar.active-tab-files #info-panel-tab-file .info-panel-tab-border,
+#typora-sidebar.active-tab-outline #info-panel-tab-outline .info-panel-tab-border,
+#typora-sidebar.ty-show-search #info-panel-tab-search .info-panel-tab-border {
   background: var(--bp-ink) !important;
 }
 
@@ -533,7 +542,6 @@ body,
   font-size: 13px;
   font-weight: 700;
   line-height: 1.5;
-  transition: background-color 120ms linear, border-color 120ms linear;
 }
 
 /* 层级：h1 最重、缩进最少，往下逐级变细变浅、缩进递增 */
@@ -568,11 +576,10 @@ body,
   font-weight: 400;
 }
 
-/* 悬停用淡蓝，选中用正蓝：两者区分开，鼠标停在别处时不会像是
-   选中态“卡住了” */
+/* 悬停用淡蓝、不画黑条；黑条只属于选中项，这样点击时蓝块和黑条
+   一起瞬间跳到新标题，不会被看成“还停在原来的区域”。 */
 #outline-content .outline-item:hover {
   background: rgba(72, 219, 251, 0.3) !important;
-  border-left-color: var(--bp-ink) !important;
 }
 
 /* 选中项用蓝色块 + 黑字，不再整块涂黑（黑底黑字会看不清标题） */
