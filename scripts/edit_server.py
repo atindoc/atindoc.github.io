@@ -132,6 +132,55 @@ def trim_log(limit=256 * 1024):
         pass
 
 
+def gui_env():
+    """补齐图形会话环境。
+
+    服务由 systemd --user 启动时通常拿不到 DISPLAY / WAYLAND_DISPLAY /
+    XAUTHORITY，Typora 会直接以 "Missing X server" 退出。这里在每次打开编辑器时
+    从用户 systemd 管理器（以及常见 XWayland 认证文件）补齐这些变量。
+    """
+    env = dict(os.environ)
+    if env.get("DISPLAY") or env.get("WAYLAND_DISPLAY"):
+        return env
+
+    wanted = (
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XAUTHORITY",
+        "XDG_SESSION_TYPE",
+        "XDG_RUNTIME_DIR",
+        "DBUS_SESSION_BUS_ADDRESS",
+    )
+    try:
+        out = subprocess.run(
+            ["systemctl", "--user", "show-environment"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = ""
+    for line in out.splitlines():
+        if "=" in line:
+            key, value = line.split("=", 1)
+            if key in wanted and value:
+                env[key] = value
+
+    if not env.get("XAUTHORITY"):
+        import glob
+
+        runtime = env.get("XDG_RUNTIME_DIR") or "/run/user/%d" % os.getuid()
+        auths = sorted(glob.glob(os.path.join(runtime, ".mutter-Xwaylandauth.*")))
+        if auths:
+            env["XAUTHORITY"] = auths[-1]
+
+    if not env.get("DISPLAY") and not env.get("WAYLAND_DISPLAY"):
+        # systemd 管理器里也没有时，退回到最常见的本机显示。
+        if os.path.exists("/tmp/.X11-unix/X0"):
+            env["DISPLAY"] = ":0"
+    return env
+
+
 def open_file(path):
     if DRY:
         return True, path
@@ -172,6 +221,7 @@ def open_file(path):
                 stdout=log,
                 stderr=log,
                 start_new_session=True,
+                env=gui_env(),
             )
     except OSError as exc:
         return False, "启动 %s 失败：%s" % (opener, exc)

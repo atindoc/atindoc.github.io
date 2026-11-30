@@ -854,7 +854,7 @@ html[data-theme="dark"] .sidebar-card {
 
 .post-content code:not(pre code) {
     padding: 0.15em 0.42em;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--accent-soft);
     color: var(--accent);
     font-family: var(--font-mono);
