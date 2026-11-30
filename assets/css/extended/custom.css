@@ -6571,12 +6571,15 @@ html[data-theme="dark"] {
 }
 .post-hero-inner {
     width: 100%;
-    margin: 0 0 12px;
+    margin: 0 0 26px;
     background: var(--frost-bg) !important;
     border-color: var(--frost-border) !important;
     box-shadow: var(--glass-shadow) !important;
     backdrop-filter: blur(var(--frost-blur)) !important;
     -webkit-backdrop-filter: blur(var(--frost-blur)) !important;
+}
+.post-hero + .post-layout {
+    margin-top: 0;
 }
 
 /* 搜索结果使用方角，并在标题右侧显示最近编辑时间。 */
@@ -6599,18 +6602,6 @@ html[data-theme="dark"] {
     white-space: nowrap;
 }
 
-/* 正文一级标题恢复原始大小，并保留舒展的上下间距。 */
-.post-maincol {
-    padding-top: 26px;
-}
-.post-content h1 {
-    margin: 0 0 1em;
-    font-size: 2em;
-    line-height: 1.2;
-}
-.post-content h1 + h2 {
-    margin-top: 1.6em;
-}
 @media (max-width: 520px) {
     .searchResults li {
         align-items: flex-start;
