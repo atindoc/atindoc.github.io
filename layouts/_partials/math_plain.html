@@ -1,0 +1,5 @@
+{{- /* 把可能包含公式的 HTML 转成纯文本。
+      KaTeX 以 htmlAndMathml 输出时，同一公式会同时有 MathML 和 HTML 两份文本，
+     直接 plainify 会得到重复字符（例如 xix_i），所以先删掉 MathML 副本再取纯文本。
+     MathML 副本内部没有嵌套 <span>，因此非贪婪匹配是安全的。 */ -}}
+{{- return (replaceRE `(?s)<span class="katex-mathml">.*?</span>` "" . | plainify) -}}

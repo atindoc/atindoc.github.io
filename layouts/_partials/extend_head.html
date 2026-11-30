@@ -15,6 +15,9 @@
         ]
     }
 </script>
+{{- /* 数学公式：KaTeX 样式（同源，字体 20 个 woff2 按需下载） */ -}}
+<link rel="stylesheet" href="/katex/katex.min.css">
+
 {{- /* 自定义 head：本地字体（全部同源，避免 CDN 样式表阻塞渲染）
      界面用 SiteSerif、正文用霞鹜文楷，两套 common 都预加载：标签、搜索页
      等界面里仍有用文楷的地方，预加载可避免 font-display:block 期间的空白字。

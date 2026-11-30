@@ -1,22 +1,4 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
-  <channel>
-    <title>Duke Type on Tian Junkai&#39;s Blog Space</title>
-    <link>https://atindoc.github.io/tags/duke-type/</link>
-    <description>Recent content in Duke Type on Tian Junkai&#39;s Blog Space</description>
-    <generator>Hugo</generator>
-    <language>zh-CN</language>
-    <lastBuildDate>Thu, 26 Nov 2026 16:27:01 +0800</lastBuildDate>
-    <atom:link href="https://atindoc.github.io/tags/duke-type/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Go语言接口: 鸭子类型与隐式实现</title>
-      <link>https://atindoc.github.io/posts/golang/Go%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3-%E9%B8%AD%E5%AD%90%E7%B1%BB%E5%9E%8B%E4%B8%8E%E9%9A%90%E5%BC%8F%E5%AE%9E%E7%8E%B0/</link>
-      <pubDate>Thu, 26 Nov 2026 16:27:01 +0800</pubDate>
-      <guid>https://atindoc.github.io/posts/golang/Go%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3-%E9%B8%AD%E5%AD%90%E7%B1%BB%E5%9E%8B%E4%B8%8E%E9%9A%90%E5%BC%8F%E5%AE%9E%E7%8E%B0/</guid>
-      <description>&lt;h1 id=&#34;go语言接口-鸭子类型与隐式实现&#34;&gt;Go语言接口: 鸭子类型与隐式实现&lt;/h1&gt;
-&lt;h2 id=&#34;前言&#34;&gt;前言&lt;/h2&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Duke Type on Tian Junkai's Blog Space</title><link>https://atindoc.github.io/tags/duke-type/</link><description>Recent content in Duke Type on Tian Junkai's Blog Space</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Thu, 26 Nov 2026 16:27:01 +0800</lastBuildDate><atom:link href="https://atindoc.github.io/tags/duke-type/index.xml" rel="self" type="application/rss+xml"/><item><title>Go语言接口: 鸭子类型与隐式实现</title><link>https://atindoc.github.io/posts/golang/Go%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3-%E9%B8%AD%E5%AD%90%E7%B1%BB%E5%9E%8B%E4%B8%8E%E9%9A%90%E5%BC%8F%E5%AE%9E%E7%8E%B0/</link><pubDate>Thu, 26 Nov 2026 16:27:01 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Go%E8%AF%AD%E8%A8%80%E6%8E%A5%E5%8F%A3-%E9%B8%AD%E5%AD%90%E7%B1%BB%E5%9E%8B%E4%B8%8E%E9%9A%90%E5%BC%8F%E5%AE%9E%E7%8E%B0/</guid><description>&lt;h1 id="go语言接口-鸭子类型与隐式实现"&gt;Go语言接口: 鸭子类型与隐式实现&lt;/h1&gt;
+&lt;h2 id="前言"&gt;前言&lt;/h2&gt;
 &lt;p&gt;从Java 开始学习Go, 遇到Go 的接口(interface)设计, 感觉到Go语言接口机制的精妙. 具体例子如下:&lt;/p&gt;
-&lt;p&gt;定义struct 类型NormalTruck:&lt;/p&gt;</description>
-    </item>
-  </channel>
-</rss>
+&lt;p&gt;定义struct 类型NormalTruck:&lt;/p&gt;</description></item></channel></rss>

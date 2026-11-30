@@ -1,0 +1,21 @@
+/* KaTeX 数学公式（构建期渲染，见 layouts/_markup/render-passthrough.html） */
+
+/* 行间公式：允许超长公式横向滚动，避免撑破正文栏宽 */
+.katex-display {
+    margin: 0.9em 0;
+    padding: 2px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* 公式颜色跟随正文（浅色/深色主题都不需要额外处理），
+   这里只保证行间公式在窄屏上不会把页面撑出横向滚动条 */
+.katex-display > .katex {
+    max-width: 100%;
+}
+
+/* 公式渲染失败时的兜底：显示原始 LaTeX */
+.math-fallback {
+    white-space: pre-wrap;
+    word-break: break-word;
+}

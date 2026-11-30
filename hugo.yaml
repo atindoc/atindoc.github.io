@@ -29,6 +29,23 @@ markup:
     endLevel: 4
   goldmark:
     extensions:
+      # 数学公式：保留 $...$ / $$...$$ / \(...\) / \[...\] 原文，
+      # 交给 layouts/_markup/render-passthrough.html 用 KaTeX 构建期渲染。
+      # 注意：正文里想显示字面美元符号时请写 \$（如 \$2,000），
+      # 否则会被当成公式定界符。
+      passthrough:
+        enable: true
+        delimiters:
+          block:
+            - - '\['
+              - '\]'
+            - - '$$'
+              - '$$'
+          inline:
+            - - '\('
+              - '\)'
+            - - '$'
+              - '$'
       typographer:
         apostrophe: "'"
         leftSingleQuote: "'"

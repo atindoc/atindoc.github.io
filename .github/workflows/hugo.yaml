@@ -18,7 +18,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: 0.168.0 # 建议填写你本地 hugo version 显示的版本号
+      HUGO_VERSION: 0.170.1 # 与本机 hugo version 保持一致（KaTeX 版本需与 static/katex 匹配）
     steps:
       - name: Install Hugo CLI
         run: |

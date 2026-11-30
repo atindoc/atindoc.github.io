@@ -5,7 +5,7 @@ draft: false
 url: "/posts/leetcode/LeetCode-2076.-Process-Restricted-Friend-Requests-(处理含限制条件的好友请求)/"
 categories: ["leetcode"]
 tags: ["leetcode", "并查集"]
-summary: ""
+summary: "用并查集维护好友关系：合并前先检查合并后的集合是否会违反 restrictions，违反则拒绝该请求，否则合并并返回 true。"
 cover:
   image: "cover.jpg"
   alt: ""

@@ -30,7 +30,7 @@ cover:
 
 ​		 
 
-> ​		You think the war's wrong but it's too far away to affect you? Think again. This is not just some quick bombing operation ... What do you think will happen when you look for a  job in two years? Even better, why do you think Caltech just raised tuition by $2,000?
+> ​		You think the war's wrong but it's too far away to affect you? Think again. This is not just some quick bombing operation ... What do you think will happen when you look for a  job in two years? Even better, why do you think Caltech just raised tuition by \$2,000?
 
 ​		Genius!  
 

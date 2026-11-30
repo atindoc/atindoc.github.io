@@ -1,61 +1,29 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
-  <channel>
-    <title>Microservices on Tian Junkai&#39;s Blog Space</title>
-    <link>https://atindoc.github.io/tags/microservices/</link>
-    <description>Recent content in Microservices on Tian Junkai&#39;s Blog Space</description>
-    <generator>Hugo</generator>
-    <language>zh-CN</language>
-    <lastBuildDate>Wed, 25 Nov 2026 22:39:04 +0800</lastBuildDate>
-    <atom:link href="https://atindoc.github.io/tags/microservices/index.xml" rel="self" type="application/rss+xml" />
-    <item>
-      <title>Golang Microservices: Communication Styles</title>
-      <link>https://atindoc.github.io/posts/golang/Golang-Microservices-Communication-Styles/</link>
-      <pubDate>Wed, 25 Nov 2026 22:39:04 +0800</pubDate>
-      <guid>https://atindoc.github.io/posts/golang/Golang-Microservices-Communication-Styles/</guid>
-      <description>&lt;h1 id=&#34;golang-microservices-communication-styles&#34;&gt;Golang Microservices: Communication Styles&lt;/h1&gt;
-&lt;p&gt;课程链接 : &lt;a href=&#34;https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=6&#34;&gt;Communication Styles&lt;/a&gt;&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Microservices on Tian Junkai's Blog Space</title><link>https://atindoc.github.io/tags/microservices/</link><description>Recent content in Microservices on Tian Junkai's Blog Space</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Wed, 25 Nov 2026 22:39:04 +0800</lastBuildDate><atom:link href="https://atindoc.github.io/tags/microservices/index.xml" rel="self" type="application/rss+xml"/><item><title>Golang Microservices: Communication Styles</title><link>https://atindoc.github.io/posts/golang/Golang-Microservices-Communication-Styles/</link><pubDate>Wed, 25 Nov 2026 22:39:04 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Golang-Microservices-Communication-Styles/</guid><description>&lt;h1 id="golang-microservices-communication-styles"&gt;Golang Microservices: Communication Styles&lt;/h1&gt;
+&lt;p&gt;课程链接 : &lt;a href="https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=6"&gt;Communication Styles&lt;/a&gt;&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;Synchronous  | Asynchronous&lt;/li&gt;
+&lt;li&gt;Synchronous | Asynchronous&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;former need response, latter let&#39;s use a highly available middleman where we can send messages and it handles how to drive them, to the right destination.&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Golang Microsercise: Guiding Design Principles</title>
-      <link>https://atindoc.github.io/posts/golang/Golang-Microsercise-Guiding-Design-Principles/</link>
-      <pubDate>Wed, 25 Nov 2026 21:15:28 +0800</pubDate>
-      <guid>https://atindoc.github.io/posts/golang/Golang-Microsercise-Guiding-Design-Principles/</guid>
-      <description>&lt;h1 id=&#34;golang-microsercise-guiding-design-principles&#34;&gt;Golang Microsercise: Guiding Design Principles&lt;/h1&gt;
-&lt;p&gt;lesson link : &lt;a href=&#34;https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=5&#34;&gt;Microservicise : Guiding Design Principles&lt;/a&gt;&lt;/p&gt;
-&lt;h2 id=&#34;service&#34;&gt;Service&lt;/h2&gt;
+&lt;p&gt;former need response, latter let's use a highly available middleman where we can send messages and it handles how to drive them, to the right destination.&lt;/p&gt;</description></item><item><title>Golang Microsercise: Guiding Design Principles</title><link>https://atindoc.github.io/posts/golang/Golang-Microsercise-Guiding-Design-Principles/</link><pubDate>Wed, 25 Nov 2026 21:15:28 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Golang-Microsercise-Guiding-Design-Principles/</guid><description>&lt;h1 id="golang-microsercise-guiding-design-principles"&gt;Golang Microsercise: Guiding Design Principles&lt;/h1&gt;
+&lt;p&gt;lesson link : &lt;a href="https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=5"&gt;Microservicise : Guiding Design Principles&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id="service"&gt;Service&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Micro:&lt;/strong&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Autonomous:&lt;/strong&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Loosely Coupled:&lt;/strong&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Context Bound:&lt;/strong&gt;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2 id=&#34;cohision-and-coupling&#34;&gt;Cohision and Coupling&lt;/h2&gt;
+&lt;h2 id="cohision-and-coupling"&gt;Cohision and Coupling&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;We want to achieve &lt;strong&gt;High&lt;/strong&gt; Cohesion and &lt;strong&gt;Low&lt;/strong&gt; Coupling.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;In conclusion, Every Service, must take it&#39;s function, on the other side, we don&#39;t need many services to burden the deploy. (that&#39; what about &#34;High cohesion&#34;)&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Golang Microservices: Coming from a Monolith</title>
-      <link>https://atindoc.github.io/posts/golang/Golang-%E5%BE%AE%E6%9C%8D%E5%8A%A1-Coming-from-a-Monolith/</link>
-      <pubDate>Wed, 25 Nov 2026 14:52:59 +0800</pubDate>
-      <guid>https://atindoc.github.io/posts/golang/Golang-%E5%BE%AE%E6%9C%8D%E5%8A%A1-Coming-from-a-Monolith/</guid>
-      <description>&lt;h1 id=&#34;golang-microservices-coming-from-a-monolith&#34;&gt;Golang Microservices: Coming from a Monolith&lt;/h1&gt;
-&lt;p&gt;课程链接 : &lt;a href=&#34;https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=4&#34;&gt;7-Coming from a Monolith&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;In the real world, 99% of use cases you won&#39;t create a project from scratch as microservices.&lt;/p&gt;
+&lt;p&gt;In conclusion, Every Service, must take it's function, on the other side, we don't need many services to burden the deploy. (that' what about "High cohesion")&lt;/p&gt;</description></item><item><title>Golang Microservices: Coming from a Monolith</title><link>https://atindoc.github.io/posts/golang/Golang-%E5%BE%AE%E6%9C%8D%E5%8A%A1-Coming-from-a-Monolith/</link><pubDate>Wed, 25 Nov 2026 14:52:59 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Golang-%E5%BE%AE%E6%9C%8D%E5%8A%A1-Coming-from-a-Monolith/</guid><description>&lt;h1 id="golang-microservices-coming-from-a-monolith"&gt;Golang Microservices: Coming from a Monolith&lt;/h1&gt;
+&lt;p&gt;课程链接 : &lt;a href="https://www.bilibili.com/video/BV1hV2uBtEKU/?spm_id_from=333.788.videopod.episodes&amp;amp;vd_source=04dd8360819d8ba12c0b49a6f2a33153&amp;amp;p=4"&gt;7-Coming from a Monolith&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;In the real world, 99% of use cases you won't create a project from scratch as microservices.&lt;/p&gt;
 &lt;p&gt;Most of the times you can fix your problems, your scale, scalabitlity issues by just scaling.&lt;/p&gt;
-&lt;p&gt;Yon don&#39;t win by having Microservices.&lt;/p&gt;
+&lt;p&gt;Yon don't win by having Microservices.&lt;/p&gt;
 &lt;p&gt;The two best reasons to choose MS is because:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Your organization is growing and needs to allow for more developers to work, without getting in each other way.&lt;/strong&gt;&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;Improved Scalability and Resilience.&lt;/strong&gt;&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;In short,  Monolith is enough.&lt;/p&gt;</description>
-    </item>
-  </channel>
-</rss>
+&lt;p&gt;In short, Monolith is enough.&lt;/p&gt;</description></item></channel></rss>
