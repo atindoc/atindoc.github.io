@@ -56,7 +56,9 @@
   --bp-marker-pink: #ff9ff3;
   /* Outline / Files 当前项共用的水平干刷。笔迹上下只轻微起伏，左端没有
      独立色条；两道细小纸色断纹负责保留马克笔的干刷质感。 */
-  --bp-sidebar-brush: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%237bed9f' stop-opacity='.28'/%3E%3Cstop offset='.035' stop-color='%237bed9f' stop-opacity='.5'/%3E%3Cstop offset='.86' stop-color='%237bed9f' stop-opacity='.46'/%3E%3Cstop offset='.975' stop-color='%237bed9f' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%237bed9f' stop-opacity='.08'/%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath d='M1 8 Q34 7 67 8 T133 8 T199 9 T265 8 T331 9 Q368 8 399 10 L398 31 Q365 32 332 31 T266 32 T200 31 T134 32 T68 31 Q34 32 2 30 Z' fill='url(%23g)'/%3E%3Cpath d='M28 13 Q96 12 164 13 M205 13 Q279 12 367 14' fill='none' stroke='%23fdf6e3' stroke-opacity='.24' stroke-width='1.1' stroke-linecap='round'/%3E%3Cpath d='M73 28 Q137 27 196 28 M252 28 Q306 27 351 28' fill='none' stroke='%23fdf6e3' stroke-opacity='.18' stroke-width='.9' stroke-linecap='round'/%3E%3C%2Fsvg%3E");
+  --bp-sidebar-brush: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%237bed9f' stop-opacity='.46'/%3E%3Cstop offset='.86' stop-color='%237bed9f' stop-opacity='.46'/%3E%3Cstop offset='1' stop-color='%237bed9f' stop-opacity='.38'/%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath d='M0 6 Q50 5 100 6 T200 6 T300 6 Q350 5 400 6 L400 34 Q350 35 300 34 T200 34 T100 34 Q50 35 0 34 Z' fill='url(%23g)'/%3E%3Cpath d='M28 11 Q96 10 164 11 M205 11 Q279 10 367 11' fill='none' stroke='%23fdf6e3' stroke-opacity='.2' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M73 31 Q137 30 196 31 M252 31 Q306 30 351 31' fill='none' stroke='%23fdf6e3' stroke-opacity='.14' stroke-width='.8' stroke-linecap='round'/%3E%3C%2Fsvg%3E");
+  --bp-outline-brush: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0 6 Q50 5 100 6 T200 6 T300 6 Q350 5 400 6 L400 34 Q350 35 300 34 T200 34 T100 34 Q50 35 0 34 Z' fill='%237bed9f' fill-opacity='.32'/%3E%3Cpath d='M42 11 Q112 10 181 11 M225 11 Q296 10 365 11' fill='none' stroke='%23fdf6e3' stroke-opacity='.16' stroke-width='.8' stroke-linecap='round'/%3E%3C%2Fsvg%3E");
+  --bp-sidebar-hover-brush: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cpath d='M0 7 Q50 6 100 7 T200 7 T300 7 Q350 6 400 7 L400 33 Q350 34 300 33 T200 33 T100 33 Q50 34 0 33 Z' fill='%23d8e96f' fill-opacity='.28'/%3E%3Cpath d='M55 12 Q125 11 194 12 M251 12 Q308 11 365 12' fill='none' stroke='%23fdf6e3' stroke-opacity='.14' stroke-width='.8' stroke-linecap='round'/%3E%3C%2Fsvg%3E");
   --bp-blue: var(--bp-marker-cyan);
   --bp-honey: var(--bp-marker-yellow);
   --bp-coral: #ff6b6b;
@@ -65,13 +67,13 @@
   --text-color: #000;
   --select-text-bg-color: #48dbfb;
   --select-text-font-color: #000;
-  --item-hover-bg-color: #48dbfb;
+  --item-hover-bg-color: rgba(216, 233, 111, 0.42);
   --control-text-color: #000;
   --control-text-hover-color: #000;
   --window-border: #000;
-  --active-file-bg-color: #48dbfb;
+  --active-file-bg-color: transparent;
   --active-file-text-color: #000;
-  --active-file-border-color: #000;
+  --active-file-border-color: transparent;
   --side-bar-bg-color: #fdf6e3;
   /* 原生 HTML / 数学等 raw block 悬停或进入编辑时的面板底色。
      Typora 默认是浅灰 #f5f6f7；这里必须是浅色，否则源码沿用的
@@ -224,6 +226,26 @@ body,
   color: var(--blur-text-color, #c8c8c8);
 }
 
+/* ---------- 列表序号 / 圆点：七色循环 ---------- */
+/* 与 Claude 主题一样使用浏览器原生列表编号。Typora 会在被代码块等内容
+   分开的后续 ol 上写入正确的 start 值；原生 marker 会继续显示 2、3…… */
+#write ol > li:nth-child(7n + 1)::marker { color: #a85f52; font-weight: 900; }
+#write ol > li:nth-child(7n + 2)::marker { color: #d98235; font-weight: 900; }
+#write ol > li:nth-child(7n + 3)::marker { color: #c7a91f; font-weight: 900; }
+#write ol > li:nth-child(7n + 4)::marker { color: #4c9a62; font-weight: 900; }
+#write ol > li:nth-child(7n + 5)::marker { color: #359c98; font-weight: 900; }
+#write ol > li:nth-child(7n + 6)::marker { color: #4d7fbd; font-weight: 900; }
+#write ol > li:nth-child(7n + 7)::marker { color: #8662aa; font-weight: 900; }
+
+/* 无序列表只修改圆点颜色，不影响每一项的正文颜色。 */
+#write ul > li:nth-child(7n + 1)::marker { color: #a85f52; }
+#write ul > li:nth-child(7n + 2)::marker { color: #d98235; }
+#write ul > li:nth-child(7n + 3)::marker { color: #c7a91f; }
+#write ul > li:nth-child(7n + 4)::marker { color: #4c9a62; }
+#write ul > li:nth-child(7n + 5)::marker { color: #359c98; }
+#write ul > li:nth-child(7n + 6)::marker { color: #4d7fbd; }
+#write ul > li:nth-child(7n + 7)::marker { color: #8662aa; }
+
 #write a {
   color: #0000ee;
   text-decoration: underline;
@@ -234,35 +256,21 @@ body,
   background: var(--bp-blue);
 }
 
-/* 链接只显示文字，不露出 URL；编辑时才展开方便改地址 */
-#write .md-url {
-  display: none;
-}
-
-#write .md-expand.md-url,
-#write .md-expand .md-url,
-#write .md-expand-on-selection .md-url {
-  display: inline;
-}
-
 #write .md-link-title {
   opacity: 1;
   font-style: normal;
 }
 
-/* 加粗用“深青字 + 青色马克笔底线”的方式强调：颜色比正文重一档，底线
-   借用引用块那条 --bp-blue，视线扫过时能立刻停住，但只压住字的下半截，
-   不像整块高亮那样抢戏。字重仍保持 900，颜色变了就不必再描边，避免
-   彩色字被描得发糊。 */
+/* 加粗使用粉色马克笔底线强调，文字始终保持正文墨黑。 */
 #write strong,
 #write b {
-  color: #0b6f92;
+  color: var(--bp-ink);
   font-weight: 900;
   padding: 0 2px;
   background: linear-gradient(
     to top,
-    rgba(72, 219, 251, 0.42) 0,
-    rgba(72, 219, 251, 0.42) 42%,
+    rgba(255, 159, 243, 0.42) 0,
+    rgba(255, 159, 243, 0.42) 42%,
     transparent 42%
   );
   -webkit-box-decoration-break: clone;
@@ -270,7 +278,7 @@ body,
 }
 
 /* 焦点模式下未聚焦的段落会整段变灰，底线若还留着就成了灰字下面一道亮
-   青色，比正文还显眼；这里把非当前块的底线收掉，只保留“变灰”这一层
+   粉色，比正文还显眼；这里把非当前块的底线收掉，只保留“变灰”这一层
    弱化。当前块（.md-focus / .md-focus-container）不受影响。 */
 .on-focus-mode #write .md-end-block:not(.md-focus):not(.md-focus-container) strong,
 .on-focus-mode #write .md-end-block:not(.md-focus):not(.md-focus-container) b,
@@ -308,7 +316,7 @@ body,
   box-decoration-break: clone;
 }
 
-/* 斜体承担“老师补充 / 自己的旁注”：用粉色细笔扫过字底，存在感低于
+/* 斜体承担“老师补充 / 自己的旁注”：用蓝色细笔扫过字底，存在感低于
    ==重点==，仍保留斜体语义。 */
 #write p em,
 #write li em,
@@ -318,7 +326,7 @@ body,
   padding: 0 2px;
   background: linear-gradient(
     to top,
-    rgba(255, 159, 243, 0.42) 0 34%,
+    rgba(72, 219, 251, 0.42) 0 34%,
     transparent 34%
   );
   -webkit-box-decoration-break: clone;
@@ -424,7 +432,7 @@ body,
   padding: 12px 14px;
   border: 3px solid var(--bp-ink);
   border-radius: 0;
-  background: #fff;
+  background: #fff8e7;
   color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
   /* front matter 用和代码块一样大的字号，读起来不再像脚注 */
@@ -440,11 +448,10 @@ body,
   font-family: var(--bp-mono) !important;
 }
 
-/* ---------- 代码块：白底 + 3px 黑框 + 顶栏语言名 ---------- */
+/* ---------- 代码块：米黄底 + 3px 黑框 + 顶栏语言名 ---------- */
 /* 站点里的代码块顶部有一条 38px 的浅色栏，里面只写语言名（不再画
    红黄绿三个圆点）。色带下面不再加横线，代码区从 38px 处开始。
-   外层这里不能 overflow-x:auto，否则绝对定位的语言名会跟着长行一起
-   滚走；横向滚动交给内层 .CodeMirror-scroll。 */
+   代码正文交给 CodeMirror 按编辑区宽度软换行，语言名始终留在顶栏。 */
 #write pre.md-fences,
 #write .md-fences {
   position: relative;
@@ -452,27 +459,58 @@ body,
   padding: 52px 16px 14px;
   border: 3px solid var(--bp-ink);
   border-radius: 0;
-  background-color: #fff;
+  background-color: #fff8e7;
   background-image: linear-gradient(#f2ead8, #f2ead8);
   background-repeat: no-repeat;
   background-size: 100% 38px;
   background-position: 0 0;
-  /* One Light 的前景色是柔和的炭灰，不是纯黑：白底上连排等宽字用
-     纯黑会觉得糊成一团，退到 #383a42 之后，彩色 token 才浮得出来。 */
-  color: #383a42;
+  color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.65;
   tab-size: 4;
   -moz-tab-size: 4;
-  white-space: pre;
+  white-space: pre-wrap;
   overflow: visible;
 }
 
+/* Claude 的高级围栏兼容逻辑：Mermaid 编辑态必须脱离普通代码块的
+   软换行与裁切规则，否则预览面板会被压扁或盖在源码上。 */
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] .md-fences-adv-panel,
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] .md-diagram-panel,
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] .md-diagram-panel-preview {
+  position: relative !important;
+  display: block !important;
+  clear: both !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 12px 0 0 !important;
+  overflow: auto !important;
+  transform: none !important;
+}
+
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] .md-diagram-panel-preview > svg,
+#write .md-fences.md-fences-advanced.md-focus[lang="mermaid"] .md-diagram-panel-preview .mermaid-svg {
+  display: block !important;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 /* 顶栏左侧显示围栏语言（Typora 把语言写在 pre 的 lang 属性上） */
-#write pre.md-fences::after,
-#write .md-fences::after {
+#write pre.md-fences[lang]:not([lang=""])::after,
+#write .md-fences[lang]:not([lang=""])::after {
   content: attr(lang);
   position: absolute;
   top: 0;
@@ -514,7 +552,7 @@ body,
   min-height: 0;
   padding: 0;
   background: transparent;
-  color: #383a42;
+  color: var(--bp-ink);
   font-family: var(--bp-mono) !important;
   font-size: 15px;
   font-weight: 700;
@@ -526,16 +564,15 @@ body,
   overflow: hidden !important;
 }
 
-/* 代码块不折行：长行 / 中文注释整行保留，超宽时横向滚动 */
+/* 参考 Claude 主题让长代码软换行，避免代码区出现横向滚动条。 */
 #write .md-fences .CodeMirror-scroll {
-  overflow-x: auto !important;
+  overflow-x: hidden !important;
   overflow-y: hidden !important;
-  padding-bottom: 2px;
 }
 
 #write .md-fences .CodeMirror-lines {
   padding: 0;
-  min-width: max-content;
+  min-width: 0;
 }
 
 #write .md-fences .CodeMirror pre.CodeMirror-line,
@@ -547,10 +584,10 @@ body,
   font-size: 15px;
   font-weight: 700;
   line-height: 1.65;
-  white-space: pre !important;
+  white-space: pre-wrap !important;
   word-break: normal !important;
-  overflow-wrap: normal !important;
-  word-wrap: normal !important;
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
 }
 
 #write .md-fences .CodeMirror-gutters {
@@ -569,41 +606,52 @@ body,
   border-left: 2px solid var(--bp-ink);
 }
 
-/* 语言输入框：Typora 默认把它浮在代码块右下角（bottom:-2.5em,
-   float:right），光标进入代码区就会冒出来，压住最后一行代码。这里把
-   它搬进顶栏 38px 的语言位置，和未聚焦时的 ::after 语言名完全重合：
-   进代码区后点左上角的语言名即可直接改语言（python / go / java…），
-   右下角不再有任何悬浮框。 */
+/* 代码被选中时只高亮实际选区，不再给光标所在整行铺一层蓝色。
+   否则半透明选区叠在当前行底色上，会出现深浅两层蓝。 */
+#write .md-fences .CodeMirror-activeline-background,
+#write .md-fences .CodeMirror-activeline-gutter {
+  background: transparent !important;
+}
+
+/* 按 Claude 的状态逻辑管理语言输入框：非焦点时完全退出交互；代码块
+   聚焦后才允许点击，输入框自身获得焦点时再显示并替代静态语言名。 */
 #write .md-fences .code-tooltip {
-  position: absolute;
-  top: 0;
-  bottom: auto;
-  left: 12px;
-  right: auto;
-  float: none;
-  z-index: 3;
-  height: 38px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  position: absolute !important;
+  top: 0 !important;
+  bottom: auto !important;
+  left: 16px !important;
+  right: auto !important;
+  z-index: 10;
+  width: auto;
+  height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
   color: #7a6f5c;
   font-family: var(--bp-mono) !important;
   font-size: 12px;
   line-height: 38px;
   text-align: left;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: none !important;
+  animation: none !important;
 }
 
 /* 输入框本身去掉基础样式里的 140px 最小宽度和居中，改成和顶栏语言名
    一样的等宽小字；文字左边缘落在 16px，与 ::after 的语言名对齐。 */
 #write .md-fences .code-tooltip .ty-cm-lang-input {
-  display: inline-block;
+  display: block;
+  width: auto;
+  height: 38px;
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
   margin: 0;
-  padding: 0 4px;
+  padding: 0 !important;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -618,16 +666,7 @@ body,
   white-space: nowrap;
   caret-color: var(--bp-ink);
   vertical-align: top;
-}
-
-/* 没写语言的围栏也留一小块可点的位置，不然顶栏空白不知道能点。 */
-#write .md-fences .code-tooltip .ty-cm-lang-input:empty {
-  min-width: 4ch;
-}
-
-#write .md-fences .code-tooltip .ty-cm-lang-input:empty::before {
-  content: "LANG";
-  opacity: 0.5;
+  cursor: text;
 }
 
 /* 悬停 / 编辑中给一点点底色提示这里可以点，不画边框不描边。 */
@@ -635,114 +674,116 @@ body,
 #write .md-fences .code-tooltip .ty-cm-lang-input:focus {
   outline: 0;
   box-shadow: none;
-  background: rgba(0, 0, 0, 0.06);
+  background: transparent !important;
   color: var(--bp-ink);
 }
 
-/* 聚焦时输入框已经顶替了语言名，隐藏 ::after，避免同一位置叠出两份。
-   聚焦代码块在焦点模式下保持正常墨色，不要跟着未聚焦块一起变灰。 */
-#write .md-fences.md-focus::after,
-#write .md-fences:focus-within::after {
-  opacity: 0;
+/* 聚焦代码块后恢复语言控件的命中区域；只有输入框真正获得焦点时才显示。 */
+#write .md-fences.md-focus .code-tooltip {
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+#write .md-fences.md-focus .code-tooltip:focus-within {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+#write .md-fences:not(.md-focus) .code-tooltip {
+  display: none !important;
+}
+
+#write .md-fences.md-focus:has(.code-tooltip:focus-within)::after {
+  opacity: 0 !important;
+  visibility: hidden !important;
 }
 
 .on-focus-mode #write .md-fences.md-focus .code-tooltip .ty-cm-lang-input {
   color: var(--bp-ink);
 }
 
-/* ---------- 代码语法配色：One Light ---------- */
-/* 换成 Atom 的 One Light：紫关键字、蓝函数名、绿字符串、琥珀色数字与
-   属性、灰斜体注释，前景统一用 #383a42 的炭灰。全部落在白底上，和
-   Typora 的纸色、粗黑边框相处得比深色主题自然（用户明确要保留白底）。
-   这里刻意不写 background / border，代码区只是“换了颜色的等宽字”，
-   不沾马克笔。 */
+/* ---------- 代码语法配色：极简黑灰 ---------- */
+/* 所有代码 token 统一墨黑，仅注释使用灰色。 */
 #write .md-fences .cm-s-inner .cm-keyword {
-  color: #a626a4;
+  color: var(--bp-ink);
 }
 
-/* true / false / null 这类字面量在 One Light 里是青蓝色，和关键字区分开 */
 #write .md-fences .cm-s-inner .cm-atom {
-  color: #0184bb;
+  color: var(--bp-ink);
 }
 
-/* HTML 标签用珊瑚红，属性名回到琥珀色 */
 #write .md-fences .cm-s-inner .cm-tag {
-  color: #e45649;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-number {
-  color: #986801;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-def {
-  color: #4078f2;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-builtin {
-  color: #c18401;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-variable-2,
 #write .md-fences .cm-s-inner .cm-variable-3,
 #write .md-fences .cm-s-inner .cm-attribute {
-  color: #986801;
+  color: var(--bp-ink);
 }
 
-/* 类型 / 限定符用深黄，和函数蓝、关键字紫三者互相拉开 */
 #write .md-fences .cm-s-inner .cm-qualifier,
 #write .md-fences .cm-s-inner .cm-type {
-  color: #c18401;
+  color: var(--bp-ink);
 }
 
-/* CodeMirror 的 HTML 模式把 <!-- --> 记成 cm-meta，One Light 的 meta 蓝
-   放到这里会变成蓝注释，所以 meta 跟注释共用同一个灰。 */
+/* CodeMirror 的 HTML 模式把 <!-- --> 记成 cm-meta，因此跟注释共用灰色。 */
 #write .md-fences .cm-s-inner .cm-meta {
-  color: #a0a1a7;
+  color: #858585;
 }
 
 #write .md-fences .cm-s-inner .cm-string,
 #write .md-fences .cm-s-inner .cm-string-2 {
-  color: #50a14f;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-comment {
-  color: #a0a1a7;
-  /* One Light 的注释是斜体，但中文注释斜体会被合成，落到一款衬线
-     兜底字体上，和整段等宽字完全不是一套。这里保持正体，只留灰。 */
+  color: #858585;
 }
 
-/* 普通变量、属性、运算符跟着前景走，不额外上色，代码才不至于花掉 */
+/* 普通变量和属性跟随墨黑前景。 */
 #write .md-fences .cm-s-inner .cm-variable,
-#write .md-fences .cm-s-inner .cm-property,
+#write .md-fences .cm-s-inner .cm-property {
+  color: var(--bp-ink);
+}
+
 #write .md-fences .cm-s-inner .cm-operator {
-  color: #383a42;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-bracket {
-  color: #383a42;
+  color: var(--bp-ink);
 }
 
-/* 括号配对用函数蓝，比默认的荧光绿安静；不配对才用珊瑚红。 */
+/* 括号状态也保持墨黑，不额外引入颜色。 */
 #write .md-fences .cm-s-inner .CodeMirror-matchingbracket {
-  color: #4078f2;
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .CodeMirror-nonmatchingbracket {
-  color: var(--bp-coral);
+  color: var(--bp-ink);
 }
 
 #write .md-fences .cm-s-inner .cm-link,
 #write .md-fences .cm-s-inner .cm-header,
 #write .md-fences .cm-s-inner .cm-quote,
 #write .md-fences .cm-s-inner .cm-hr {
-  color: #a0a1a7;
+  color: var(--bp-ink);
 }
 
-/* 上面所有 token 规则都故意不带 !important：焦点模式下 base-control.css
-   那句 `color: #C8C8C8 !important` 才能盖住它们，未聚焦的代码块整块
-   变灰；聚焦代码块里也只有当前行留配色，其余行仍是灰的。代价是需要
-   在这里统一压掉 CodeMirror 自带的斜体，否则部分语言的注释会变成
-   粗斜体，和标题的端正感冲突。 */
+/* 焦点模式可覆盖语法色；普通 token 和注释均保持正体。 */
 #write .md-fences .cm-s-inner span {
   font-style: normal !important;
 }
@@ -752,9 +793,13 @@ body,
   color: var(--blur-text-color, #c8c8c8);
 }
 
-#write .md-fences .CodeMirror-selected,
+/* CodeMirror 会同时生成矩形选区层和文字选区层；只保留后者，避免两层
+   半透明蓝色叠加，也不会再出现横贯空白区域的蓝条。 */
+#write .md-fences .CodeMirror-selected {
+  background: transparent !important;
+}
+
 #write .md-fences .CodeMirror-selectedtext {
-  /* 选中态用半透明蓝，不把彩色 token 整个盖掉。 */
   background: rgba(72, 219, 251, 0.45) !important;
 }
 
@@ -833,16 +878,38 @@ body,
 }
 
 /* ---------- 任务列表 ---------- */
-.md-task-list-item > input::before {
-  border: 2px solid var(--bp-ink);
-  border-radius: 0;
-  background: #fff;
+/* 完整接管原生 checkbox，避免系统控件与 Typora 的伪元素叠成两个方框。 */
+#write li.md-task-list-item > input[type="checkbox"] {
+  display: inline-block;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  box-sizing: border-box;
+  width: 14px !important;
+  height: 14px !important;
+  margin-left: -1.3em !important;
+  border: 2px solid var(--bp-ink) !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  cursor: pointer;
 }
 
-.md-task-list-item > input:checked::before {
-  border-color: var(--bp-ink);
-  background: var(--bp-marker-green);
-  box-shadow: inset 0 0 0 2px #fff;
+#write li.md-task-list-item > input[type="checkbox"]:checked {
+  border-color: var(--bp-ink) !important;
+  background: var(--bp-marker-green) !important;
+}
+
+#write li.md-task-list-item > input[type="checkbox"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0;
+  box-sizing: border-box;
+  width: 5px;
+  height: 9px;
+  border: solid var(--bp-ink) !important;
+  border-width: 0 2px 2px 0 !important;
+  transform: rotate(45deg);
 }
 
 /* 已完成内容像用绿笔核对过：只给文字下半部一层很淡的绿，不整行涂满。 */
@@ -902,6 +969,21 @@ body,
   color: var(--bp-ink);
 }
 
+/* 底栏按钮的 hover / 按下 / 激活统一用同一个浅黄绿色，不再跳成青蓝。 */
+#typora-sidebar .sidebar-footer-item:hover,
+#typora-sidebar .sidebar-footer-item:active,
+#typora-sidebar .sidebar-footer-item.active,
+#typora-sidebar .sidebar-footer-item.ty-active,
+#ty-sidebar-footer .sidebar-footer-item:hover,
+#ty-sidebar-footer .sidebar-footer-item:active,
+#ty-sidebar-footer .sidebar-footer-item.active,
+#ty-sidebar-footer .sidebar-footer-item.ty-active {
+  background: var(--item-hover-bg-color) !important;
+  border-color: transparent !important;
+  color: var(--bp-ink) !important;
+  box-shadow: none !important;
+}
+
 /* 只修复底栏透出下方文件名，不调整 footer 的定位、高度或文件列表尺寸。
    参考 claude.css 对真实 #ty-sidebar-footer 的处理方式，直接覆盖底栏表面。 */
 #ty-sidebar-footer,
@@ -929,8 +1011,7 @@ body,
 #outline-content .outline-item {
   padding: 5px 10px 5px 12px;
   border: 0 !important;
-  /* claude.css 的圆角小条风格；不改变原有缩进、宽度或行高。 */
-  border-radius: 5px !important;
+  border-radius: 0 !important;
   background: transparent;
   color: var(--bp-ink) !important;
   font-size: 13px;
@@ -981,12 +1062,10 @@ body,
    所以鼠标移入和选中时目录文字不会左右跳。 */
 #outline-content .outline-item:hover {
   background-color: transparent !important;
-  background-image: linear-gradient(
-    179deg,
-    transparent 0 16%,
-    rgba(216, 233, 111, 0.48) 18% 82%,
-    transparent 85%
-  ) !important;
+  background-image: var(--bp-sidebar-hover-brush) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
 }
 
 /* base.css 给 .outline-label:hover 加了下划线，和左侧黑条重复；
@@ -997,13 +1076,17 @@ body,
 
 /* Files 跟 Outline 使用同一套 Claude 式浅色状态，不加边框、不动位置。 */
 .file-list-item:hover {
-  border-radius: 5px !important;
-  background: rgba(216, 233, 111, 0.28) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: var(--bp-sidebar-hover-brush) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
   box-shadow: none !important;
 }
 
 .file-list-item.active {
-  border-radius: 5px !important;
+  border-radius: 0 !important;
   background-color: transparent !important;
   background-image: var(--bp-sidebar-brush) !important;
   background-repeat: no-repeat !important;
@@ -1033,13 +1116,17 @@ body,
 /* 文件树模式的实际可点击行由 .file-node-content 承载；覆盖它，避免
    外层已经变绿但内层仍被 Typora 默认白底盖住。 */
 .file-library-node > .file-node-content:hover {
-  border-radius: 5px !important;
-  background: rgba(216, 233, 111, 0.28) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-image: var(--bp-sidebar-hover-brush) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: 100% 100% !important;
 }
 
 .file-library-node.active > .file-node-content,
 .file-library-node.active > .file-node-content:hover {
-  border-radius: 5px !important;
+  border-radius: 0 !important;
   background-color: transparent !important;
   background-image: var(--bp-sidebar-brush) !important;
   background-repeat: no-repeat !important;
@@ -1052,7 +1139,7 @@ body,
 #outline-content .outline-item.outline-item-active,
 #outline-content .outline-item-active > .outline-item {
   background-color: transparent !important;
-  background-image: var(--bp-sidebar-brush) !important;
+  background-image: var(--bp-outline-brush) !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
   background-size: 100% 100% !important;
