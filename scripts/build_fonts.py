@@ -17,12 +17,15 @@
   ~/.cache/blog-pop/LXGWWenKai-Regular.ttf（霞鹜文楷 v1.520，SIL OFL）
   缺失时自动下载。
 
-授权：只收录 SIL OFL 等允许再分发的字体。Aa松柳楷体（uikai.woff2）没有
-开源授权，不再自托管；旧的源文件只留在本机 ~/.local/share/myblog/，
-不放进仓库。
+授权：
+  - 霞鹜文楷 LXGW WenKai：SIL Open Font License 1.1，可再分发。
+  - Aa松柳楷体（uikai.woff2）：无开源授权，仅本站个人非商业使用；
+    源文件只留在本机 ~/.local/share/myblog/，不放进仓库。站内用中性
+    family 名 "SiteSerif" 引用，避免和正文文楷混淆。
 
 输出：
   static/fonts/wenkai-{common,ext}.woff2
+  static/fonts/siteserif-{common,ext}.woff2
   assets/css/extended/fonts.css
 """
 
@@ -42,6 +45,7 @@ CSS_OUT = os.path.join(ROOT, "assets", "css", "extended", "fonts.css")
 # family 名 -> CSS 里使用的字体名
 FAMILIES = {
     "wenkai": "LXGW WenKai",
+    "siteserif": "SiteSerif",
 }
 
 WENKAI_CACHE = os.path.expanduser("~/.cache/blog-pop")
@@ -54,6 +58,8 @@ WENKAI_URL = (
 DEFAULT_SOURCES = {
     # 霞鹜文楷 v1.520（SIL OFL），缺失时自动下载到缓存目录
     "wenkai": os.path.join(WENKAI_CACHE, WENKAI_FILE),
+    # 界面用的松柳楷：源文件只在本机，不进仓库
+    "siteserif": os.path.expanduser("~/.local/share/myblog/uikai-source.woff2"),
 }
 
 EXTRA_PUNCT = "，。！？；：、“”‘’（）《》〈〉【】—…·￥％＋－×÷＝＃＠＆０１２３４５６７８９「」『』"
@@ -169,7 +175,7 @@ def face_block(family: str, url: str, display: str, ranges: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--font", action="append", default=[], metavar="NAME=PATH",
-                    help="字体源文件，NAME 取 wenkai")
+                    help="字体源文件，NAME 取 wenkai / siteserif")
     args = ap.parse_args()
 
     sources = dict(DEFAULT_SOURCES)
@@ -217,7 +223,8 @@ def main() -> int:
         "   ext 先声明、common 后声明：重叠部分 common 优先，因此只有真正\n"
         "   用到生僻字时才会下载 ext。common 用 block，避免「先显示后备字体\n"
         "   再跳变」；ext 用 swap，生僻字先显示后备字形，字体到达后只替换该字。\n"
-        "   霞鹜文楷 LXGW WenKai 遵循 SIL Open Font License 1.1。*/\n"
+        "   LXGW WenKai 遵循 SIL Open Font License 1.1；SiteSerif 仅本站\n"
+        "   个人非商业使用，源文件不入库。*/\n"
     )
     with open(CSS_OUT, "w", encoding="utf-8") as fh:
         fh.write(header + "\n" + "\n".join(blocks))

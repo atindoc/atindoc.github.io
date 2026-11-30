@@ -15,11 +15,10 @@
     --main-width: 1024px;
     --radius-lg: 18px;
     --radius-md: 14px;
-    /* 界面字体：英文 Gelasio，中文霞鹜文楷（SIL OFL，可自托管）。
-       参考 transformer-circuits.pub 的做法：只给「自己的字体 + 通用族」，
-       不再逐个列举 PingFang / 雅黑 / Noto，让系统自己挑中文字形。 */
-    --font-kai: "Gelasio", "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti",
-        "KaiTi", serif;
+    /* 界面字体：英文 Gelasio，中文松柳楷（自托管，family 名 SiteSerif）。
+       正文另有字体栈，固定用霞鹜文楷，不跟界面走。 */
+    --font-kai: "Gelasio", "SiteSerif", "LXGW WenKai", "霞鹜文楷",
+        "Kaiti SC", "STKaiti", "KaiTi", serif;
     --font-sans: var(--font-kai);
     --font-mono: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono",
         "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -5770,8 +5769,8 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     margin-top: 2px;
 }
 
-/* 界面与正文统一用霞鹜文楷（SIL OFL）的
-   @font-face 由 scripts/build_fonts.py 生成到 fonts.css，本文件不再重复声明。 */
+/* 界面（SiteSerif）与正文（霞鹜文楷）的 @font-face
+   由 scripts/build_fonts.py 生成到 fonts.css，本文件不再重复声明。 */
 
 /* 代码字体：Cascadia Code（本地 latin 子集，替代 jsDelivr 阻塞式样式表） */
 @font-face {
