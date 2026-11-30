@@ -220,6 +220,8 @@ UserService -> UserRepository
 
 2. **inmem.go:** MongoDB implementation for the repository
 
+   
+
    ```go
    func createTrip(ctx context.Context, trip *domain.TripModel) (*domain.TripModel, error) {
    }
@@ -246,13 +248,57 @@ UserService -> UserRepository
 
       这里的`(r *inmemRepository)` 是Go语言中的 **Receiver (方法接受者)**, 表示createTrip 是属于 inmemRepository 类型的一个方法（Method），而不是一个独立的函数（Function). 类似于Java中的 `this` 和 Python 中的 `self`. 
 
-   3. 
+   3. **createTrip()的实现**
+
+      ```go
+      	r.trips[trip.ID.Hex()] = trip  // Hex() 将字节转换为16 进制的字符串
+      ```
+
+      这里做了一个kv 映射, 把`trip.ID.Hex()` 当作key, 指向`domain.TripModel` .
+
+   
+
+   3. **service.go**
+
+   ```go
+   func (s *service) CreateTrip(ctx context.Context, fare *domain.RideFareModel) (*domain.TripModel, error) {
+   	t := &domain.TripModel{
+   		ID: primitive.NewObjectID(),
+   	}
+   
+   	return s.repo.CreateTrip(ctx, t)
+   }
+   ```
+
+   这里整理一下:
+
+   1. `TripModel:`  类型 `struct` , 定义了Trip 的ID, UseId, Status, RideFareModel ... 信息
+
+   2. `TripRepository:` 类型 `interface` , 实现了TripRepository 的一些方法, 包括CreateTrip
+
+   3. `TripService:` 类型 `interface` , Trip 的Service 层, 接收 RideFareModel , 返回 TripModel.
+
+   4. Service 层: 主要作用, 创建一个新的 TripModel 对象，为它生成唯一 ID，根据输入的RideFareModel 创建一个 TripModel. 
+
+   5. 具体实现:
+
+      `InmemRepository` 实现了 `TripRepository` 的CreateTrip 的方法,是存储的具体实现,所以说
+
+      `svc := service.NewService(inmemRepo)` , 这里svc 直接可以使用inmemRepo 来建立初始化一个service.
 
       
 
-​	
+   4. 最后, 使用`Sleeep` to keep listening or keep the program running for now.
 
-​	
+   ```go
+   for {
+       time.Sleep(time.Second)
+   }
+   ```
+
+   
+
+## 27. Why Kubernetes and Tilt
 
 
 
