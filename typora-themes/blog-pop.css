@@ -112,6 +112,33 @@ body,
   caret-color: var(--bp-ink);
 }
 
+/* ---------- 行内公式预览：跟随纸张主题 ----------
+   这个浮层挂在 body 下，不在 #write 内；Typora 的基础样式因此会给它
+   写死黑底白字。容器和小箭头都要单独覆盖，公式本身才能保持墨黑色。 */
+#math-inline-preview.code-tooltip.md-hover-tip {
+  background: #fff !important;
+  color: var(--bp-ink) !important;
+  border: 2px solid var(--bp-ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--bp-marker-cyan) !important;
+}
+
+#math-inline-preview .code-tooltip-content {
+  background: #fff !important;
+  color: var(--bp-ink) !important;
+  opacity: 1;
+}
+
+#math-inline-preview .md-arrow:after {
+  background: #fff !important;
+  box-shadow: 1px 1px 0 var(--bp-ink) !important;
+}
+
+#math-inline-preview mjx-container,
+#math-inline-preview svg {
+  color: var(--bp-ink) !important;
+}
+
 /* ---------- 标题：黄色马克笔涂刷 ---------- */
 /* 一笔扫过去：主笔触从字的顶缘一直盖到基线下方，上下两条边各自游走，
    左端落笔略沉、右端收成干刷尖锋，中间再叠一道极淡的二次回笔，边缘
