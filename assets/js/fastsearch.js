@@ -21,6 +21,23 @@ const resList = document.getElementById('searchResults');
 const sInput = document.getElementById('searchInput');
 const searchBox = document.getElementById('searchbox');
 
+const formatRelativeTime = (value) => {
+    const timestamp = new Date(value).getTime();
+    if (!Number.isFinite(timestamp)) return '';
+
+    const elapsed = Math.max(0, Date.now() - timestamp);
+    const hour = 60 * 60 * 1000;
+    const day = 24 * hour;
+    const month = 30 * day;
+    const year = 365 * day;
+
+    if (elapsed < hour) return '刚刚编辑';
+    if (elapsed < day) return `${Math.floor(elapsed / hour)} 小时前编辑`;
+    if (elapsed < month) return `${Math.floor(elapsed / day)} 天前编辑`;
+    if (elapsed < year) return `${Math.floor(elapsed / month)} 个月前编辑`;
+    return `${Math.floor(elapsed / year)} 年前编辑`;
+};
+
 let fuse;
 let currentElement = null;
 let firstResult = null;
@@ -96,6 +113,10 @@ const renderResults = (results) => {
         const titleEl = document.createElement('span');
         titleEl.className = 'search-result-title';
         titleEl.innerHTML = highlight(result.item.title, sInput.value);
+        const editedEl = document.createElement('time');
+        editedEl.className = 'search-result-edited';
+        editedEl.dateTime = result.item.lastmod || '';
+        editedEl.textContent = formatRelativeTime(result.item.lastmod);
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('width', '24');
         svg.setAttribute('height', '24');
@@ -116,6 +137,7 @@ const renderResults = (results) => {
         link.setAttribute('aria-label', result.item.title);
 
         li.appendChild(titleEl);
+        if (editedEl.textContent) li.appendChild(editedEl);
         li.appendChild(svg);
         li.appendChild(link);
         fragment.appendChild(li);

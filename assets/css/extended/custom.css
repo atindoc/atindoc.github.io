@@ -6556,3 +6556,40 @@ html[data-theme="dark"] {
         display: none;
     }
 }
+
+/* 文章标题直接显示在头图上，不再使用灰色毛玻璃底板。 */
+.post-hero-inner {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+/* 搜索结果使用方角，并在标题右侧显示最近编辑时间。 */
+.searchResults li {
+    border-radius: 0 !important;
+    gap: 16px;
+}
+.search-result-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.search-result-edited {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: var(--secondary);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+}
+@media (max-width: 520px) {
+    .searchResults li {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .search-result-edited {
+        margin-left: 0;
+    }
+}

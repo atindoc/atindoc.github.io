@@ -157,7 +157,102 @@ UserService -> UserRepository
 
 ## 26. Repository Pattern
 
-1. **domain/trip.go:** 计算不同距离的fare
+1. **domain/trip.go:** 计算不同距离的fare.
+
+   ```go
+   // RideFareModel, 表示用户获得的一次打车报价
+   type RideFareModel struct {
+   	ID                primitive.ObjectID  // MongoDB 对象ID
+   	UserID            string  // 用户ID
+   	PackageSlug       string  // ex: van, luxury, sedan 车型
+   	TotalPriceInCents float64  // 报价金额, 以分为单位  
+   	ExpiresAt         time.Time  // 报价过期时间
+   }
+   
+   // 代表一个实际创建的行程 
+   type TripModel struct {
+   	ID       primitive.ObjectID  
+   	UserID   string
+   	Status   string  
+   	RideFare RideFareModel
+   }
+   
+   type TripRepository interface {
+   	CreateTrip(  
+           ctx context.Context,  // ctx, 控制生命周期的超时和取消
+           trip *TripModel  // 放置一个TripModel
+       ) (*TripModel, error)
+   }
+   
+   type TripService interface {
+   	CreateTrip(
+           ctx context.Context, 
+           fare *RideFareModel  // 此处接受RideFareModel
+       ) (*TripModel, error)
+   }
+   ```
+
+   
+
+   解释: 
+
+   *primitive.ObjectID:* 声明一个MongoDB 的主键类型.
+
+   *TripMode 的Stauts:* 显示当前订单的行程状态, 有`pending, accepted, arriving ...`
+
+   ### 问题:
+
+   1. **为什么 Service 接收的是 RideFareModel，而 Repository 接收的是 TripModel？**
+
+      > 因为用户只有一个报价，需要通过 Service 将报价转换成真正的行程，然后才能交给 Repository 保存.
+
+   2. **Dependendy Injection (依赖注入)**
+
+      ```go
+      type tripService struct {
+          repo TripRepository
+      }
+      ```
+
+      这里有`tripService` , 但是它只有一个`repo` 接口, 而不是具体的repo类型, Service 不负责创建 Repository，而是通过构造函数从外部接收 Repository。
+
+
+
+2. **inmem.go:** MongoDB implementation for the repository
+
+   ```go
+   func createTrip(ctx context.Context, trip *domain.TripModel) (*domain.TripModel, error) {
+   }
+   ```
+
+    这里 `func createTrip` 有两个返回值, 分别是 `*domain.TripModel` 和 `error` , 这里Golang的**多返回值** 设计, 非常常见的就是, 同时返回业务的执行结果和 错误信息,如
+
+   ```go
+   func doSomething() (result, error)
+   ```
+
+   ### 问题:
+
+   1. **error 在 Golang 中是什么？**
+
+      > Go 的 error 本质上是一个普通的接口类型值, 发生错误时，函数不会因为返回 error 而自动抛出异常，需要调用者主动判断和处理错误.
+
+   2. **method sigrature** ()
+
+      ```go
+      func (r *inmemRepository) createTrip(ctx context.Context, trip *domain.TripModel) (*domain.TripModel, error) {
+      }
+      ```
+
+      这里的`(r *inmemRepository)` 是Go语言中的 **Receiver (方法接受者)**, 表示createTrip 是属于 inmemRepository 类型的一个方法（Method），而不是一个独立的函数（Function). 类似于Java中的 `this` 和 Python 中的 `self`. 
+
+   3. 
+
+      
+
+​	
+
+​	
 
 
 
