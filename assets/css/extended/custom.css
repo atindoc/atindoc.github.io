@@ -1989,7 +1989,7 @@ html[data-theme="dark"] .post-hero-inner {
 }
 
 /* =========================================================
-   代码高亮：参考 luotian 的 light / dark 配色
+   代码高亮：低饱和 light / dark 配色
    ========================================================= */
 .post-content .highlight {
     border: 1px solid var(--border);
@@ -2001,8 +2001,10 @@ html[data-theme="dark"] .post-hero-inner {
     background: #f4f7fa !important;
 }
 .post-content .chroma {
-    color: #212f3b;
+    color: #383a42;
 }
+
+/* 关键字，以及 in / and / or / not 等运算符单词 */
 .post-content .chroma .k,
 .post-content .chroma .kc,
 .post-content .chroma .kd,
@@ -2010,11 +2012,12 @@ html[data-theme="dark"] .post-hero-inner {
 .post-content .chroma .kp,
 .post-content .chroma .kr,
 .post-content .chroma .kt,
-.post-content .chroma .nb,
-.post-content .chroma .bp,
-.post-content .chroma .nt {
-    color: #005cc5;
+.post-content .chroma .ow,
+.post-content .chroma .nd {
+    color: #9a3fa8;
+    font-weight: normal;
 }
+/* 字符串 */
 .post-content .chroma .s,
 .post-content .chroma .sa,
 .post-content .chroma .sb,
@@ -2029,8 +2032,9 @@ html[data-theme="dark"] .post-hero-inner {
 .post-content .chroma .sx,
 .post-content .chroma .sr,
 .post-content .chroma .ss {
-    color: #22863a;
+    color: #2e7d4f;
 }
+/* 注释 */
 .post-content .chroma .c,
 .post-content .chroma .ch,
 .post-content .chroma .cm,
@@ -2038,9 +2042,10 @@ html[data-theme="dark"] .post-hero-inner {
 .post-content .chroma .cs,
 .post-content .chroma .cp,
 .post-content .chroma .cpf {
-    color: #677886;
+    color: #8b8579;
     font-style: italic;
 }
+/* 数字 */
 .post-content .chroma .m,
 .post-content .chroma .mb,
 .post-content .chroma .mf,
@@ -2048,36 +2053,88 @@ html[data-theme="dark"] .post-hero-inner {
 .post-content .chroma .mi,
 .post-content .chroma .mo,
 .post-content .chroma .il {
-    color: #d130a5;
+    color: #b35c00;
 }
-.post-content .chroma .nf,
-.post-content .chroma .fm,
+/* 类 / 命名空间 / 常量 */
 .post-content .chroma .nc,
 .post-content .chroma .nn,
 .post-content .chroma .no,
-.post-content .chroma .nd {
-    color: #0077aa;
+.post-content .chroma .nt {
+    color: #8a6d00;
 }
+/* 函数 */
+.post-content .chroma .nf,
+.post-content .chroma .fm {
+    color: #2f6fb5;
+}
+/* 内置名 / 标签 */
+.post-content .chroma .nb,
+.post-content .chroma .bp,
+.post-content .chroma .nl {
+    color: #0b6e8a;
+}
+/* 异常 */
+.post-content .chroma .ne {
+    color: #c0392b;
+}
+/* 属性 / 变量 / 普通标识符 */
 .post-content .chroma .na,
 .post-content .chroma .nv,
+.post-content .chroma .vc,
 .post-content .chroma .vg,
 .post-content .chroma .vi,
 .post-content .chroma .vm,
 .post-content .chroma .py,
-.post-content .chroma .nl,
-.post-content .chroma .nx {
-    color: #212f3b;
+.post-content .chroma .nx,
+.post-content .chroma .n {
+    color: #383a42;
+}
+/* 运算符：中性灰，不再使用浅蓝 + 加粗 */
+.post-content .chroma .o {
+    color: #5b6572;
+    font-weight: normal;
+}
+/* 标点：随正文，稍微压暗一点 */
+.post-content .chroma .p {
+    color: #6f6a5f;
 }
 .post-content .chroma .meta,
 .post-content .chroma .meta-keyword {
-    color: #8b3c9b;
+    color: #8a6d00;
+}
+.post-content .chroma .err,
+.post-content .chroma .gd,
+.post-content .chroma .gt,
+.post-content .chroma .gr {
+    color: #c0392b;
+}
+.post-content .chroma .gi {
+    color: #2e7d4f;
+}
+.post-content .chroma .gh {
+    color: #9a3fa8;
+    font-weight: bold;
+}
+.post-content .chroma .gu {
+    color: #8a6d00;
+    font-weight: bold;
+}
+.post-content .chroma .go,
+.post-content .chroma .ge {
+    color: #8b8579;
+}
+.post-content .chroma .ge {
+    font-style: italic;
+}
+.post-content .chroma .gs {
+    font-weight: bold;
 }
 .post-content .chroma .hl {
-    background: #e9eef4;
+    background: #efe7d2;
 }
 .post-content .chroma .lnt,
 .post-content .chroma .ln {
-    color: #8da4bb;
+    color: #a09884;
 }
 
 html[data-theme="dark"] .post-content .highlight,
@@ -2085,8 +2142,10 @@ html[data-theme="dark"] .post-content .chroma {
     background: #0b0f19 !important;
 }
 html[data-theme="dark"] .post-content .chroma {
-    color: #a6bcdc;
+    color: #c9d4e2;
 }
+
+/* 关键字，以及 in / and / or / not 等运算符单词 */
 html[data-theme="dark"] .post-content .chroma .k,
 html[data-theme="dark"] .post-content .chroma .kc,
 html[data-theme="dark"] .post-content .chroma .kd,
@@ -2094,11 +2153,12 @@ html[data-theme="dark"] .post-content .chroma .kn,
 html[data-theme="dark"] .post-content .chroma .kp,
 html[data-theme="dark"] .post-content .chroma .kr,
 html[data-theme="dark"] .post-content .chroma .kt,
-html[data-theme="dark"] .post-content .chroma .nb,
-html[data-theme="dark"] .post-content .chroma .bp,
-html[data-theme="dark"] .post-content .chroma .nt {
-    color: #569cd6;
+html[data-theme="dark"] .post-content .chroma .ow,
+html[data-theme="dark"] .post-content .chroma .nd {
+    color: #c792ea;
+    font-weight: normal;
 }
+/* 字符串 */
 html[data-theme="dark"] .post-content .chroma .s,
 html[data-theme="dark"] .post-content .chroma .sa,
 html[data-theme="dark"] .post-content .chroma .sb,
@@ -2113,8 +2173,9 @@ html[data-theme="dark"] .post-content .chroma .si,
 html[data-theme="dark"] .post-content .chroma .sx,
 html[data-theme="dark"] .post-content .chroma .sr,
 html[data-theme="dark"] .post-content .chroma .ss {
-    color: #8fca5c;
+    color: #9ece6a;
 }
+/* 注释 */
 html[data-theme="dark"] .post-content .chroma .c,
 html[data-theme="dark"] .post-content .chroma .ch,
 html[data-theme="dark"] .post-content .chroma .cm,
@@ -2122,9 +2183,10 @@ html[data-theme="dark"] .post-content .chroma .c1,
 html[data-theme="dark"] .post-content .chroma .cs,
 html[data-theme="dark"] .post-content .chroma .cp,
 html[data-theme="dark"] .post-content .chroma .cpf {
-    color: #5c7080;
+    color: #6b7c8f;
     font-style: italic;
 }
+/* 数字 */
 html[data-theme="dark"] .post-content .chroma .m,
 html[data-theme="dark"] .post-content .chroma .mb,
 html[data-theme="dark"] .post-content .chroma .mf,
@@ -2132,32 +2194,84 @@ html[data-theme="dark"] .post-content .chroma .mh,
 html[data-theme="dark"] .post-content .chroma .mi,
 html[data-theme="dark"] .post-content .chroma .mo,
 html[data-theme="dark"] .post-content .chroma .il {
-    color: #f07178;
+    color: #f5a97f;
 }
-html[data-theme="dark"] .post-content .chroma .nf,
-html[data-theme="dark"] .post-content .chroma .fm,
+/* 类 / 命名空间 / 常量 */
 html[data-theme="dark"] .post-content .chroma .nc,
 html[data-theme="dark"] .post-content .chroma .nn,
 html[data-theme="dark"] .post-content .chroma .no,
-html[data-theme="dark"] .post-content .chroma .nd {
+html[data-theme="dark"] .post-content .chroma .nt {
+    color: #ffcb6b;
+}
+/* 函数 */
+html[data-theme="dark"] .post-content .chroma .nf,
+html[data-theme="dark"] .post-content .chroma .fm {
     color: #82aaff;
 }
+/* 内置名 / 标签 */
+html[data-theme="dark"] .post-content .chroma .nb,
+html[data-theme="dark"] .post-content .chroma .bp,
+html[data-theme="dark"] .post-content .chroma .nl {
+    color: #7fdbca;
+}
+/* 异常 */
+html[data-theme="dark"] .post-content .chroma .ne {
+    color: #f07178;
+}
+/* 属性 / 变量 / 普通标识符 */
 html[data-theme="dark"] .post-content .chroma .na,
 html[data-theme="dark"] .post-content .chroma .nv,
+html[data-theme="dark"] .post-content .chroma .vc,
 html[data-theme="dark"] .post-content .chroma .vg,
 html[data-theme="dark"] .post-content .chroma .vi,
 html[data-theme="dark"] .post-content .chroma .vm,
 html[data-theme="dark"] .post-content .chroma .py,
-html[data-theme="dark"] .post-content .chroma .nl,
-html[data-theme="dark"] .post-content .chroma .nx {
-    color: #a6bcdc;
+html[data-theme="dark"] .post-content .chroma .nx,
+html[data-theme="dark"] .post-content .chroma .n {
+    color: #c9d4e2;
+}
+/* 运算符：中性灰蓝，不再使用浅蓝 + 加粗 */
+html[data-theme="dark"] .post-content .chroma .o {
+    color: #a8b8cc;
+    font-weight: normal;
+}
+/* 标点 */
+html[data-theme="dark"] .post-content .chroma .p {
+    color: #93a4bb;
 }
 html[data-theme="dark"] .post-content .chroma .meta,
 html[data-theme="dark"] .post-content .chroma .meta-keyword {
+    color: #ffcb6b;
+}
+html[data-theme="dark"] .post-content .chroma .err,
+html[data-theme="dark"] .post-content .chroma .gd,
+html[data-theme="dark"] .post-content .chroma .gt,
+html[data-theme="dark"] .post-content .chroma .gr {
+    color: #f07178;
+}
+html[data-theme="dark"] .post-content .chroma .gi {
+    color: #9ece6a;
+}
+html[data-theme="dark"] .post-content .chroma .gh {
     color: #c792ea;
+    font-weight: bold;
+}
+html[data-theme="dark"] .post-content .chroma .gu {
+    color: #ffcb6b;
+    font-weight: bold;
+}
+html[data-theme="dark"] .post-content .chroma .go,
+html[data-theme="dark"] .post-content .chroma .ge {
+    color: #6b7c8f;
+}
+html[data-theme="dark"] .post-content .chroma .ge {
+    font-style: italic;
+}
+html[data-theme="dark"] .post-content .chroma .gs {
+    font-weight: bold;
 }
 html[data-theme="dark"] .post-content .chroma .hl {
-    background: #111726;
+    background: #16202f;
 }
 html[data-theme="dark"] .post-content .chroma .lnt,
 html[data-theme="dark"] .post-content .chroma .ln {
