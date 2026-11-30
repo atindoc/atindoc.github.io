@@ -5857,6 +5857,29 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
 .post-content li {
     overflow-wrap: anywhere;
 }
+
+/* 列表项以代码块开头时，原生列表标记会去对齐代码块之后第一个行内盒
+   （也就是后面的说明段落），看起来像是标在了段落旁边。这里关闭原生
+   标记，改用绝对定位的 ::before 把序号/圆点放回列表项顶部。 */
+.post-content li:has(> .highlight:first-child) {
+    list-style: none;
+    position: relative;
+}
+.post-content ol > li:has(> .highlight:first-child)::before {
+    content: counter(list-item) ". ";
+    position: absolute;
+    left: -1.5em;
+    top: 6px;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+}
+.post-content ul > li:has(> .highlight:first-child)::before {
+    content: "•";
+    position: absolute;
+    left: -1.05em;
+    top: 0.28em;
+    color: var(--primary);
+}
 .post-content pre,
 .post-content .highlight,
 .post-content .chroma {
@@ -6774,4 +6797,12 @@ html[data-theme="dark"] {
 .menu > li.has-children:hover > a,
 .menu > li.has-children:focus-within > a {
     background: transparent !important;
+}
+
+/* 窄屏恢复单列：文件后段的桌面列宽定义会覆盖前面的移动端媒体查询，这里补回来 */
+@media (max-width: 900px) {
+    .post-layout,
+    .home-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
