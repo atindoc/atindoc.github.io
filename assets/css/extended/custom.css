@@ -844,7 +844,7 @@ html[data-theme="dark"] .sidebar-card {
     padding: 14px 20px;
     border-left: 3px solid var(--accent);
     background: var(--accent-soft);
-    border-radius: 0 12px 12px 0;
+    border-radius: 0;
     color: var(--content);
 }
 
@@ -4029,7 +4029,7 @@ html[data-theme="dark"] .star-book {
 }
 .star-empty code {
     padding: 1px 6px;
-    border-radius: 6px;
+    border-radius: 0;
     background: var(--code-bg);
     color: var(--accent);
 }
@@ -6797,6 +6797,12 @@ html[data-theme="dark"] {
 .menu > li.has-children:hover > a,
 .menu > li.has-children:focus-within > a {
     background: transparent !important;
+}
+
+/* 点搜索等导航项时不再出现圆角焦点框 */
+.menu > li > a:focus,
+.menu > li > a:focus-visible {
+    outline: none;
 }
 
 /* 窄屏恢复单列：文件后段的桌面列宽定义会覆盖前面的移动端媒体查询，这里补回来 */
