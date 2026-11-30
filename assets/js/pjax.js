@@ -1,7 +1,8 @@
 /*
  * 同文档导航（Pjax）
  * - 只替换 <main>，不重建文档，因此不会出现浏览器切页时的空白画布
- * - 换页时用 View Transition 做一次淡入淡出
+ * - 换页直接替换 DOM（0ms 硬切），不做过渡动画：旧页面一直显示到新内容就绪
+ * - 背景在 <main> 之外，换页时不重绘
  * - 内容脚本通过 window.__pjaxHooks 注册重初始化函数
  */
 (function () {
@@ -28,6 +29,19 @@
 
   /* SPA 式导航必须自己记录/恢复滚动位置 */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+  /* 全站 html 开了 scroll-behavior:smooth，这里必须瞬时定位，否则换页会滑一段 */
+  function instantScroll(top) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    try {
+      window.scrollTo({ top: top, left: 0, behavior: "instant" });
+    } catch (err) {
+      window.scrollTo(0, top);
+    }
+    root.style.scrollBehavior = prev;
+  }
 
   /* 但整页刷新 / 从站外返回时，浏览器不再帮忙恢复，需要自己补 */
   var navType = (function () {
@@ -59,7 +73,7 @@
       var y = parseInt(saved, 10);
       if (!isFinite(y) || y <= 0) return;
       var restore = function () {
-        window.scrollTo(0, y);
+        instantScroll(y);
       };
       if (document.readyState === "complete") restore();
       else window.addEventListener("load", restore, { once: true });
@@ -219,7 +233,7 @@
     updateMenu(new URL(location.href));
     currentKey = keyOf(new URL(location.href));
 
-    if (mode !== "pop") window.scrollTo(0, 0);
+    if (mode !== "pop") instantScroll(0);
   }
 
   function reinit(url, mode) {
@@ -235,18 +249,9 @@
     var scrolled = url.hash ? scrollToHash(url.hash, mode !== "pop") : false;
     if (!scrolled && mode === "pop") {
       var saved = positions.get(keyOf(url));
-      if (typeof saved === "number") window.scrollTo(0, saved);
+      if (typeof saved === "number") instantScroll(saved);
     }
     document.dispatchEvent(new CustomEvent("pjax:complete", { detail: { url: url.href } }));
-  }
-
-  function transition(fn) {
-    if (document.startViewTransition && (!reduceMotion || !reduceMotion.matches)) {
-      var vt = document.startViewTransition(fn);
-      return vt.updateCallbackDone ? vt.updateCallbackDone.catch(function () {}) : vt.finished;
-    }
-    fn();
-    return Promise.resolve();
   }
 
   function navigate(url, mode) {
@@ -266,11 +271,9 @@
         if (mode === "push") {
           history.pushState({ pjax: true }, "", target.href);
         }
-        return transition(function () {
-          apply(result.doc, mode);
-        }).then(function () {
-          reinit(target, mode);
-        });
+        /* 参考站同款：不做过渡，直接换 DOM 并同步重初始化 */
+        apply(result.doc, mode);
+        reinit(target, mode);
       })
       .catch(function (err) {
         console.warn("[pjax] fallback to full load:", err);

@@ -836,6 +836,15 @@
 })();
 </script>
 
-{{- /* Pjax 同文档导航：只替换 main.main，配合 View Transition 消除切页白闪 */}}
+{{- /* Pjax 同文档导航：只替换 main.main，0ms 硬切，消除切页白闪 */}}
 {{- $pjax := resources.Get "js/pjax.js" | minify | fingerprint }}
 <script defer src="{{ $pjax.RelPermalink }}" integrity="{{ $pjax.Data.Integrity }}"></script>
+
+{{- /* 静态资源缓存：二次访问直接命中 Cache（与参考站一致的加速层） */}}
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(function () {});
+    });
+  }
+</script>

@@ -77,23 +77,6 @@ html[data-theme="dark"] {
     background-color: #0d0e12;
 }
 
-/* 跨文档页面切换：原生 View Transitions 交叉淡入（Chrome/Edge/Safari 18+） */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 220ms;
-    animation-timing-function: ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    @view-transition {
-        navigation: none;
-    }
-}
-
 body {
     font-family: var(--font-sans);
     /* 整站背景图：把图片保存为 static/bg.jpg 即可；换图改下面两处 url(...) */
