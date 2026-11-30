@@ -1,3 +1,4 @@
 resources/
 .hugo_build.lock
 __pycache__/
+.blog-studio-state.json

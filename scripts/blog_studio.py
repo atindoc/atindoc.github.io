@@ -22,6 +22,7 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 COVERS = ROOT / "static" / "img" / "cover-library"
+STATE_FILE = ROOT / ".blog-studio-state.json"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("BLOG_STUDIO_PORT", "8790"))
 MAX_UPLOAD = 12 * 1024 * 1024
@@ -31,6 +32,28 @@ SERVER = None
 CLIENT_LOCK = threading.Lock()
 CLIENT_LAST_SEEN = 0.0
 CLIENT_CLOSE_AT = 0.0
+
+
+def read_preferences() -> dict:
+    try:
+        value = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def save_category_preference(category: object) -> None:
+    value = str(category or "").strip()
+    categories = {path.name for path in (ROOT / "content" / "posts").iterdir()
+                  if path.is_dir()}
+    if value not in categories:
+        raise ValueError("分类不存在")
+    preferences = read_preferences()
+    preferences["new_post_category"] = value
+    temporary = STATE_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(preferences, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8")
+    temporary.replace(STATE_FILE)
 
 
 def run(command: list[str], timeout: int = 120) -> dict:
@@ -260,6 +283,7 @@ def create_post(payload: dict) -> dict:
     collection = str(payload.get("collection", "")).strip()
     if not title or not category:
         raise ValueError("标题和分类不能为空")
+    save_category_preference(category)
     if category.lower() in {"book", "movie", "cs"} and not collection:
         raise ValueError("该分类需要选择或输入所属书、电影或专题")
     matches = matching_posts(title)
@@ -446,7 +470,11 @@ def library_state() -> dict:
         except OSError:
             continue
     recent.sort(key=lambda item: item["modified"], reverse=True)
+    preferred_category = read_preferences().get("new_post_category", "")
+    if preferred_category not in categories:
+        preferred_category = ""
     return {"categories": categories, "collections": collections,
+            "preferredCategory": preferred_category,
             "covers": cover_items(), "recent": recent[:5]}
 
 
@@ -507,8 +535,12 @@ function showCover(src,libraryName='',data=''){selected=libraryName;temporaryCov
 let modalResolve=null;function closeModal(value){$('#appModal').hidden=true;if(modalResolve){modalResolve(value);modalResolve=null}}function askConfirm(title,message,dailyKey=''){if(dailyKey&&localStorage.getItem(dailyKey)===new Date().toISOString().slice(0,10))return Promise.resolve(true);$('#modalTitle').textContent=title;$('#modalBody').innerHTML=`<p>${esc(message)}</p>`;$('#modalActions').hidden=false;$('#modalCancel').hidden=false;$('#modalConfirm').textContent='确定';$('#modalCheckWrap').hidden=!dailyKey;$('#modalCheck').checked=false;$('#appModal').hidden=false;gameAudio.play('appear');$('#modalConfirm').focus();return new Promise(resolve=>modalResolve=value=>{if(value&&dailyKey&&$('#modalCheck').checked)localStorage.setItem(dailyKey,new Date().toISOString().slice(0,10));resolve(value)})}$('#modalCancel').onclick=()=>closeModal(false);$('#modalConfirm').onclick=()=>closeModal(true);$('#appModal').onclick=e=>{if(e.target===$('#appModal'))closeModal(false)};addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#appModal').hidden)closeModal(false)});function alertModal(title,message,ok=true){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=`<p class="modal-note${ok?'':' preview-error'}">${esc(message)}</p>`;$('#modalCheckWrap').hidden=true;$('#modalActions').hidden=false;$('#modalCancel').hidden=true;$('#modalConfirm').textContent='好的';$('#appModal').hidden=false;gameAudio.play(ok?'success':'error');modalResolve=null;$('#modalConfirm').focus()}
 function chooseCategory(){const menu=$('#categoryMenu'),open=menu.hidden;menu.hidden=!open;$('#categoryTrigger').setAttribute('aria-expanded',String(open));if(open){const active=menu.querySelector('[aria-selected=true]')||menu.querySelector('button');if(active)active.focus()}}
 function closeCategory(){const menu=$('#categoryMenu');menu.hidden=true;$('#categoryTrigger').setAttribute('aria-expanded','false')}
-function renderCategories(){const menu=$('#categoryMenu');menu.innerHTML=state.categories.map(x=>`<button type="button" role="option" class="category-option" data-category="${esc(x)}" aria-selected="${x===$('#category').value}">${esc(x)}</button>`).join('');menu.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{setCategory(b.dataset.category);closeCategory()})}
-function setCategory(value){$('#category').value=value;$('#categoryText').textContent=value;refreshCollection();renderCategories()}
+const categoryStorageKey='blog-pop-new-post-category';
+function rememberedCategory(){try{return localStorage.getItem(categoryStorageKey)||''}catch{return''}}
+function rememberCategory(value){try{localStorage.setItem(categoryStorageKey,value)}catch{}}
+function renderCategories(){const menu=$('#categoryMenu');menu.innerHTML=state.categories.map(x=>`<button type="button" role="option" class="category-option" data-category="${esc(x)}" aria-selected="${x===$('#category').value}">${esc(x)}</button>`).join('');menu.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{setCategory(b.dataset.category,true);closeCategory()})}
+function persistCategory(value){fetch('/api/preferences/category',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({category:value}),keepalive:true}).catch(()=>{})}
+function setCategory(value,persist=false){$('#category').value=value;$('#categoryText').textContent=value;rememberCategory(value);if(persist)persistCategory(value);refreshCollection();document.querySelectorAll('#categoryMenu [data-category]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.category===value)))}
 const starCategoryLabels={page:'页面',course:'课程',tool:'工具'};
 function setStarCategory(value){if(!starCategoryLabels[value])value='page';$('#starBelong').value=value;$('#starCategoryText').textContent=starCategoryLabels[value];document.querySelectorAll('[data-star-category]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.starCategory===value)))}
 function chooseStarCategory(){const menu=$('#starCategoryMenu'),open=menu.hidden;menu.hidden=!open;$('#starCategoryTrigger').setAttribute('aria-expanded',String(open));if(open){const active=menu.querySelector('[aria-selected=true]')||menu.querySelector('button');if(active)active.focus()}}
@@ -519,7 +551,7 @@ function inlineMd(s){return s.replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\
 function mdLite(md){const code=[];md=md.replace(/```[\w-]*\n([\s\S]*?)```/g,(m,c)=>{code.push(c);return `\u0000${code.length-1}\u0000`});let out=esc(md);out=out.split(/\n{2,}/).map(block=>{const t=block.trim();if(!t)return'';if(/^\u0000\d+\u0000$/.test(t))return `<pre>${esc(code[+t.replace(/\u0000/g,'')]||'')}</pre>`;if(/^#{1,6}\s/.test(t)){const lv=Math.min(t.match(/^#+/)[0].length+1,6);return `<h${lv}>${inlineMd(t.replace(/^#+\s*/,''))}</h${lv}>`}if(/^>/.test(t))return `<blockquote>${inlineMd(t.replace(/^>\s?/gm,'')).replace(/\n/g,'<br>')}</blockquote>`;if(/^!\[/.test(t))return t.split('\n').map(l=>{const m=l.match(/^!\[(.*?)\]\((.+?)\)/);return m?`<img src="${m[2]}" alt="${m[1]}" loading="lazy">`:''}).join('');const lines=t.split('\n');if(lines.every(l=>/^[-*+]\s/.test(l)))return `<ul>${lines.map(l=>`<li>${inlineMd(l.replace(/^[-*+]\s/,''))}</li>`).join('')}</ul>`;if(lines.every(l=>/^\d+\.\s/.test(l)))return `<ol>${lines.map(l=>`<li>${inlineMd(l.replace(/^\d+\.\s/,''))}</li>`).join('')}</ol>`;if(/^(-{3,}|\*{3,})$/.test(t))return '<hr>';return `<p>${inlineMd(t).replace(/\n/g,'<br>')}</p>`}).join('');return out||'<p>（这篇文章还没有正文。）</p>'}
 function renderRecent(){const el=$('#recentList'),box=$('#recent .status');el.innerHTML=state.recent.length?state.recent.map(x=>`<div class="recent-block"><div class="recent-row"><button type="button" class="recent-item" data-file="${esc(x.file)}" aria-expanded="false"><span class="recent-title">${esc(x.title)}</span></button><button type="button" class="preview-edit" data-file="${esc(x.file)}">编辑</button></div><div class="recent-preview" hidden></div></div>`).join(''):'<div class="empty">还没有可以打开的文章。</div>';const blocks=[...el.querySelectorAll('.recent-block')];const closeAll=keep=>blocks.forEach(b=>{if(b===keep)return;b.querySelector('.recent-item').setAttribute('aria-expanded','false');b.querySelector('.recent-preview').hidden=true});blocks.forEach(block=>{const btn=block.querySelector('.recent-item'),pane=block.querySelector('.recent-preview'),file=btn.dataset.file;block.querySelector('.preview-edit').onclick=async()=>{try{const res=await api('/api/open-editor',{file});status(box,res.output)}catch(err){status(box,err.message,false)}};btn.onclick=async()=>{if(!pane.hidden){pane.hidden=true;btn.setAttribute('aria-expanded','false');return}closeAll(block);btn.setAttribute('aria-expanded','true');pane.hidden=false;if(pane.dataset.loaded)return;pane.innerHTML='<p class="preview-loading">正在读取文章…</p>';try{const r=await api('/api/post',{file});pane.innerHTML=`<div class="preview-body">${mdLite(r.body)}</div>`;pane.dataset.loaded='1'}catch(err){pane.innerHTML=`<p class="preview-error">${esc(err.message)}</p>`}}})}
 async function parseStarUrl(){const box=$('#starForm .status'),url=$('#starUrl').value.trim();if(!url)return;const btn=$('#parseUrl');btn.disabled=true;status(box,'正在读取网址，慢站点要等几秒…');try{const r=await api('/api/bookmark/parse',{url});if(r.title)$('#starTitle').value=r.title;if(r.info)$('#starInfo').value=r.info;if(r.belong)setStarCategory(r.belong);status(box,r.warning||`已识别 ${r.host||url}，可以继续修改。`,!r.warning)}catch(e){status(box,e.message,false)}finally{btn.disabled=false}}$('#parseUrl').onclick=parseStarUrl;$('#starUrl').addEventListener('change',()=>{if(!$('#starTitle').value.trim())parseStarUrl()});
-async function load(){state=await api('/api/state');const old=$('#category').value;setCategory(state.categories.includes(old)?old:(state.categories.includes('essay')?'essay':state.categories[0]));covers($('#newCovers'),true);covers($('#library'));renderRecent()}
+async function load(){state=await api('/api/state');const old=$('#category').value,saved=rememberedCategory(),preferred=state.preferredCategory,restoreSaved=!preferred&&state.categories.includes(saved),value=state.categories.includes(old)?old:(state.categories.includes(preferred)?preferred:(restoreSaved?saved:(state.categories.includes('essay')?'essay':state.categories[0])));setCategory(value,restoreSaved);renderCategories();covers($('#newCovers'),true);covers($('#library'));renderRecent()}
 function refreshCollection(){const c=$('#category').value,w=$('#collectionWrap'),list=$('#collectionList');const items=state.collections[c]||[];w.hidden=!['book','movie','CS'].includes(c);list.innerHTML=items.map(x=>`<option value="${esc(x)}">`).join('')}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});$('#categoryTrigger').onclick=chooseCategory;$('#starCategoryTrigger').onclick=chooseStarCategory;document.addEventListener('click',e=>{if(!e.target.closest('#new .category-field'))closeCategory();if(!e.target.closest('.star-category-field'))closeStarCategory()});
 function wireForm(id,path,transform=x=>x,done=()=>{}){const f=$(id),box=f.querySelector('.status');f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button[type=submit]');btn.disabled=true;status(box,'正在处理…');try{const data=transform(Object.fromEntries(new FormData(f)));const r=await api(path,data);status(box,r.output||'完成');if(r.ok===false)status(box,r.error||r.output,false);else done(r)}catch(err){status(box,err.message,false)}finally{btn.disabled=false}}}
@@ -544,8 +576,8 @@ MANIFEST = {
     "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}],
 }
 
-SERVICE_WORKER = """const CACHE='blog-pop-shell-v8';
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/','/favicon.svg','/manifest.webmanifest']))));
+SERVICE_WORKER = """const CACHE='blog-pop-shell-v9';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/favicon.svg','/manifest.webmanifest']))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).pathname.startsWith('/api/'))return;e.respondWith(fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>caches.match(e.request))) });
 """
@@ -574,6 +606,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
         elif path == "/api/state":
@@ -591,6 +624,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/javascript; charset=utf-8")
             self.send_header("Service-Worker-Allowed", "/")
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-cache")
             self.end_headers()
             self.wfile.write(data)
         elif path in {"/app-icon.svg", "/favicon.svg"}:
@@ -634,6 +668,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = {"ok": True, "count": import_existing_covers()}
             elif path == "/api/new":
                 result = create_post(payload)
+            elif path == "/api/preferences/category":
+                save_category_preference(payload.get("category"))
+                result = {"ok": True}
             elif path == "/api/open-editor":
                 result = open_editor(payload)
             elif path == "/api/post":

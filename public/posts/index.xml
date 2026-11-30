@@ -3,7 +3,7 @@
 &lt;p&gt;首先就是, 有一个product 数组, 表示的是商品编号,&lt;/p&gt;
 &lt;p&gt;其次是一个price 数组,表示商品的价格&lt;/p&gt;
 &lt;p&gt;然后是购买的商品数量&lt;/p&gt;
-&lt;p&gt;最后是折扣, 计算总的消费&lt;/p&gt;</description></item><item><title>Golang Microsevices: 21-40</title><link>https://atindoc.github.io/posts/golang/Golang-Microsevices-21-40/</link><pubDate>Sun, 29 Nov 2026 13:10:57 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Golang-Microsevices-21-40/</guid><description>&lt;h1 id="golang-microsevices-21-40"&gt;Golang Microsevices: 21-40&lt;/h1&gt;
+&lt;p&gt;最后是折扣, 计算总的消费&lt;/p&gt;</description></item><item><title>Golang Microsevices: 21-30</title><link>https://atindoc.github.io/posts/golang/Golang-Microsevices-21-40/</link><pubDate>Sun, 29 Nov 2026 13:10:57 +0800</pubDate><guid>https://atindoc.github.io/posts/golang/Golang-Microsevices-21-40/</guid><description>&lt;h1 id="golang-microsevices-21-30"&gt;Golang Microsevices: 21-30&lt;/h1&gt;
 &lt;h2 id="22-mac-linux-setup"&gt;22. Mac-Linux Setup&lt;/h2&gt;
 &lt;h2 id="23-structuring-a-microservice-project"&gt;23. Structuring a Microservice project&lt;/h2&gt;
 &lt;ol&gt;

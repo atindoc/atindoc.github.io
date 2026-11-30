@@ -1,5 +1,5 @@
 ---
-title: "Golang Microsevices: 21-40"
+title: "Golang Microsevices: 21-30"
 date: "2026-11-29T13:10:57+08:00"
 draft: false
 url: "/posts/golang/Golang-Microsevices-21-40/"
@@ -11,7 +11,7 @@ cover:
   alt: "Golang Microsevices: 21-40 封面"
 ---
 
-# Golang Microsevices: 21-40
+# Golang Microsevices: 21-30
 
 
 
@@ -128,7 +128,7 @@ Repository Pattern
 
 
 
-### 总结:
+**总结**
 
 http -> service -> sql 
 
@@ -137,4 +137,43 @@ UserService -> UserRepository
 
 
 ## 25. Layered Architecture
+
+- 用tools 创建一个trip-service
+- **cmd:** used in go to have the executables or to have the entry points of the program.
+  - 通常 **cmd/api** or **cmd/cli** 
+
+- 清除 Tiltfile 里面的*Trip Service* 的注释
+
+​	`services/trip-service/cmd/main.go` 可以看到, 这里的 `main.go` 的入口是 `cmd`.
+
+- **internal:** All of the functions we're going to call are going to come from the internal, and internal has other folders.
+  1. *domain:* where to define interfaces and business related entities.
+  2. *infrastructure:*  repository / gRPC handlers / RabbitMQ handlers
+  3. *package:* types can be shared between other services and other models.
+
+- **shared:** 
+
+
+
+## 26. Repository Pattern
+
+1. **domain/trip.go:** 计算不同距离的fare
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
