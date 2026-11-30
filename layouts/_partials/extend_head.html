@@ -15,9 +15,12 @@
         ]
     }
 </script>
-{{- /* 自定义 head：本地字体（全部同源，避免 CDN 样式表阻塞渲染） */ -}}
+{{- /* 自定义 head：本地字体（全部同源，避免 CDN 样式表阻塞渲染）
+     界面与正文统一用霞鹜文楷（SIL OFL），只预加载常用字分片 common。
+     生僻字分片 ext 不预加载，用到时才下载。 */ -}}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/uikai.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/wenkai-common.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/cascadia-400.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-400.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-600.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-700.woff2">

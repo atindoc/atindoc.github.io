@@ -15,10 +15,10 @@
     --main-width: 1024px;
     --radius-lg: 18px;
     --radius-md: 14px;
-    /* 界面字体：英文 Georgia，中文霞鹜文楷 / 曹溪·藏锋楷 回退 */
-    --font-kai: "Gelasio", Georgia, "Times New Roman", "Nimbus Roman",
-        "Liberation Serif", "DejaVu Serif", "Noto Serif", "SiteKai",
-        "LXGW WenKai", "霞鹜文楷", "Noto Serif SC", "Songti SC", "STKaiti",
+    /* 界面字体：英文 Gelasio，中文霞鹜文楷（SIL OFL，可自托管）。
+       参考 transformer-circuits.pub 的做法：只给「自己的字体 + 通用族」，
+       不再逐个列举 PingFang / 雅黑 / Noto，让系统自己挑中文字形。 */
+    --font-kai: "Gelasio", "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti",
         "KaiTi", serif;
     --font-sans: var(--font-kai);
     --font-mono: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono",
@@ -5719,9 +5719,10 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     letter-spacing: 0.005em;
 }
 
-/* 正文：英文 Cascadia Code，中文霞鹜文楷 */
+/* 正文：英文 Cascadia Code，中文霞鹜文楷（自托管子集，见 fonts.css） */
 .post-content {
-    font-family: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai", "霞鹜文楷", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-family: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai",
+        "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", serif;
     overflow-wrap: break-word;
     word-break: break-word;
 }
@@ -5750,7 +5751,8 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
 .post-content h4,
 .post-content h5,
 .post-content h6 {
-    font-family: Georgia, "LXGW WenKai", "霞鹜文楷", "Noto Serif SC", "Songti SC", serif;
+    font-family: "Gelasio", Georgia, "LXGW WenKai", "霞鹜文楷", "Kaiti SC",
+        "STKaiti", "KaiTi", serif;
     letter-spacing: 0.01em;
 }
 /* 行内代码与代码块使用等宽字体 */
@@ -5768,13 +5770,8 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     margin-top: 2px;
 }
 
-/* 界面中文字体：Aa松柳楷体（本地子集） */
-@font-face {
-    font-family: "SiteKai";
-    src: url("/fonts/uikai.woff2") format("woff2");
-    font-display: swap;
-    font-weight: 400;
-}
+/* 界面与正文统一用霞鹜文楷（SIL OFL）的
+   @font-face 由 scripts/build_fonts.py 生成到 fonts.css，本文件不再重复声明。 */
 
 /* 代码字体：Cascadia Code（本地 latin 子集，替代 jsDelivr 阻塞式样式表） */
 @font-face {
