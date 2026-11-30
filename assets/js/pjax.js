@@ -12,7 +12,7 @@
   var CACHE_LIMIT = 12;
   var CACHE_TTL = 5 * 60 * 1000;
   var PREFETCH_LIMIT = 8;
-  var SKIP_PATHS = ["/search/"];
+  var SKIP_PATHS = [];
   var NON_HTML = /\.(xml|json|txt|pdf|zip|gz|tar|png|jpe?g|gif|svg|webp|ico|mp4|webm|mp3|css|js|woff2?)$/i;
 
   var cache = new Map();
@@ -231,6 +231,56 @@
     return true;
   }
 
+  /* 目标页 <head> 独有的脚本（目前是搜索页的 Fuse/fastsearch 包）要先加载完，
+   * 否则 <main> 换进来后搜索框没有行为，看起来像整页重载。 */
+  function ensureHeadAssets(doc) {
+    var scripts = doc.querySelectorAll("head script[src]");
+    var pending = [];
+
+    for (var i = 0; i < scripts.length; i++) {
+      var source = scripts[i].getAttribute("src");
+      if (!source) continue;
+
+      var href;
+      try {
+        href = new URL(source, location.href).href;
+      } catch (err) {
+        continue;
+      }
+
+      var exists = false;
+      var current = document.head.querySelectorAll("script[src]");
+      for (var j = 0; j < current.length; j++) {
+        if (current[j].src === href) {
+          exists = true;
+          break;
+        }
+      }
+      if (exists) continue;
+
+      pending.push(
+        (function (node, url) {
+          return new Promise(function (resolve) {
+            var script = document.createElement("script");
+            script.src = url;
+            script.async = false;
+            var integrity = node.getAttribute("integrity");
+            if (integrity) script.integrity = integrity;
+            var crossorigin = node.getAttribute("crossorigin");
+            if (crossorigin !== null) script.crossOrigin = crossorigin;
+            script.onload = resolve;
+            script.onerror = function () {
+              resolve();
+            };
+            document.head.appendChild(script);
+          });
+        })(scripts[i], href)
+      );
+    }
+
+    return Promise.all(pending);
+  }
+
   function apply(doc, mode) {
     var oldMain = document.querySelector(CONTAINER);
     var newMain = doc.querySelector(CONTAINER);
@@ -284,6 +334,11 @@
     }
 
     fetchPage(url)
+      .then(function (result) {
+        return ensureHeadAssets(result.doc).then(function () {
+          return result;
+        });
+      })
       .then(function (result) {
         var target = result.url;
         if (mode === "push") {

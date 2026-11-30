@@ -70,6 +70,26 @@ self.addEventListener("fetch", function (event) {
   if (request.headers.has("range")) return;
   if (!CACHEABLE.test(url.pathname)) return;
 
+  /* 搜索索引 /index.json 会随文章更新，且文件名不带指纹：
+   * 缓存优先会让刚发布的文章搜不到，所以这里单独走网络优先，离线才回退缓存。 */
+  if (/\/index\.json$/.test(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE).then(function (cache) {
+        return fetch(request).then(function (res) {
+          if (res && res.ok) {
+            cache.put(request, res.clone()).catch(function () {});
+          }
+          return res;
+        }).catch(function () {
+          return cache.match(request).then(function (cached) {
+            return cached || Response.error();
+          });
+        });
+      })
+    );
+    return;
+  }
+
   event.respondWith(
     caches.open(CACHE).then(function (cache) {
       return cache.match(request).then(function (cached) {

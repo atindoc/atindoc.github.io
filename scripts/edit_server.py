@@ -8,6 +8,8 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
 
@@ -16,6 +18,14 @@ CONTENT = os.path.join(ROOT, "content")
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("BLOG_EDIT_PORT", "8787"))
 DRY = os.environ.get("BLOG_EDIT_DRY") == "1"
+
+# 同一个文件在这段时间内重复点击，只算一次启动。
+COOLDOWN = float(os.environ.get("BLOG_EDIT_COOLDOWN", "5"))
+# 编辑器崩溃时不要生成 core（否则 systemd-coredump 会长时间占满 CPU）。
+LAUNCH = 'ulimit -c 0 2>/dev/null; exec "$0" "$@"'
+
+_recent = {}
+_recent_lock = threading.Lock()
 
 
 def safe(path):
@@ -80,6 +90,48 @@ def find_for_path(path):
     return None
 
 
+def log_path():
+    return os.environ.get("BLOG_EDIT_LOG") or os.path.join(
+        os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+        "blog-pop",
+        "editor.log",
+    )
+
+
+def log_tail(limit=20000):
+    """取编辑器日志末尾，用于把启动失败的原因回传给网页。"""
+    try:
+        with open(log_path(), "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            size = fh.tell()
+            fh.seek(max(0, size - limit))
+            data = fh.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
+    # 只关心最近一次启动的输出，避免把上一次的错误当成这次的
+    idx = data.rfind("===")
+    if idx > 0:
+        data = data[idx:]
+    lines = [ln.strip() for ln in data.splitlines() if ln.strip() and not ln.startswith("===")]
+    for line in reversed(lines):
+        if "FATAL" in line or "ERROR" in line:
+            return line[:200]
+    return lines[-1][:200] if lines else ""
+
+
+def trim_log(limit=256 * 1024):
+    path = log_path()
+    try:
+        if os.path.getsize(path) > limit:
+            with open(path, "rb") as fh:
+                fh.seek(-limit, os.SEEK_END)
+                keep = fh.read()
+            with open(path, "wb") as fh:
+                fh.write(keep)
+    except OSError:
+        pass
+
+
 def open_file(path):
     if DRY:
         return True, path
@@ -92,13 +144,57 @@ def open_file(path):
                 break
     if not opener:
         return False, "找不到 Typora，也没有设置 BLOG_EDITOR"
-    subprocess.Popen(
-        [opener, path],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        start_new_session=True,
-    )
-    return True, path
+
+    # 连点、刷新、Pjax 重复触发都会走到这里：同一文件冷却期内直接当作已打开，
+    # 避免一次点击拉起多个编辑器实例（曾导致多个 Typora 同时崩溃 + core 堆积）。
+    now = time.monotonic()
+    with _recent_lock:
+        last = _recent.get(path)
+        if last is not None and now - last < COOLDOWN:
+            return True, path
+        _recent[path] = now
+        if len(_recent) > 64:
+            for key, ts in list(_recent.items()):
+                if now - ts > COOLDOWN * 12:
+                    _recent.pop(key, None)
+
+    trim_log()
+    try:
+        os.makedirs(os.path.dirname(log_path()), exist_ok=True)
+        with open(log_path(), "ab") as log:
+            log.write(
+                ("\n=== %s open %s ===\n" % (time.strftime("%F %T"), path)).encode()
+            )
+            log.flush()
+            proc = subprocess.Popen(
+                ["/bin/sh", "-c", LAUNCH, opener, path],
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
+    except OSError as exc:
+        return False, "启动 %s 失败：%s" % (opener, exc)
+
+    # Typora 是单实例：已有窗口时，新进程把文件转交给旧进程后自己会立刻退出，
+    # 这种情况是正常的。只有明确非 0 退出才当作失败。
+    try:
+        code = proc.wait(timeout=2.5)
+    except subprocess.TimeoutExpired:
+        return True, path
+    if code == 0:
+        return True, path
+    if code < 0:
+        msg = "%s 启动后立刻崩溃（signal %d）" % (opener, -code)
+    else:
+        msg = "%s 启动后立刻退出（code %d）" % (opener, code)
+    tail = log_tail()
+    if tail:
+        msg += "：" + tail
+    # 启动失败就清掉冷却，让用户能立刻重试。
+    with _recent_lock:
+        _recent.pop(path, None)
+    return False, msg
 
 
 class Handler(BaseHTTPRequestHandler):

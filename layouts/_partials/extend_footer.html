@@ -702,21 +702,37 @@
       "<span>本地编辑</span>";
     document.body.appendChild(btn);
 
+    var label = btn.querySelector("span");
+    var locked = false;
+
     btn.addEventListener("click", function () {
+      if (locked) return;
+      locked = true;
       btn.disabled = true;
       fetch(API + "/edit?url=" + encodeURIComponent(location.pathname))
         .then(function (r) { return r.json(); })
         .then(function (res) {
-          btn.disabled = false;
           if (res && res.ok) {
             btn.classList.add("ok");
-            setTimeout(function () { btn.classList.remove("ok"); }, 1800);
+            if (label) label.textContent = "已打开";
+            setTimeout(function () {
+              btn.classList.remove("ok");
+              if (label) label.textContent = "本地编辑";
+            }, 1800);
+            /* 冷却：编辑器启动要一点时间，连点会拉起多个实例 */
+            setTimeout(function () {
+              btn.disabled = false;
+              locked = false;
+            }, 4000);
           } else {
+            btn.disabled = false;
+            locked = false;
             alert((res && res.error) || "打开失败");
           }
         })
         .catch(function () {
           btn.disabled = false;
+          locked = false;
           alert("本地编辑服务未启动，请先运行 blog-edit");
         });
     });

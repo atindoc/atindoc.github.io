@@ -11,7 +11,7 @@ cover:
   alt: "hot100 封面"
 ---
 
-# Hot 100 : 322. Coin Change
+# Hot100: 322. Coin Change
 
 典型的背包问题， 用Example 1来解释：
 
