@@ -6215,6 +6215,14 @@ h1, h2, h3, h4, h5, h6 {
     pointer-events: none;
 }
 
+/* 正文代码起始位置：贴近 Typora 的紧凑内边距 */
+.post-content .highlight .lntd:last-child > pre {
+    padding-left: 0 !important;
+}
+.post-content .highlight .lntd:last-child > pre > code {
+    padding-left: 8px !important;
+}
+
 /* 推荐阅读：采用主页文章卡片的排版，去掉日期，图片保持比例 */
 .related-grid {
     gap: 16px;
