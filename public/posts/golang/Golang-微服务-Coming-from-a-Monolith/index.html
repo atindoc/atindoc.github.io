@@ -731,6 +731,8 @@ Your organization is growing and needs to allow for more developers to work, wit
     var hovering = false;
     var dragging = false;
     var lastX = 0, lastY = 0, moved = 0;
+    var pointerId = null;
+    var captured = false;
     var lastT = performance.now();
 
     el.classList.add("sphere-ready");
@@ -781,6 +783,12 @@ Your organization is growing and needs to allow for more developers to work, wit
     el.addEventListener("pointerleave", function () {
       hovering = false;
       paused = false;
+       
+      if (dragging && !captured) {
+        dragging = false;
+        pointerId = null;
+        el.classList.remove("is-dragging");
+      }
     });
 
     el.addEventListener("pointerdown", function (e) {
@@ -788,10 +796,11 @@ Your organization is growing and needs to allow for more developers to work, wit
       moved = 0;
       lastX = e.clientX;
       lastY = e.clientY;
+      pointerId = e.pointerId;
+      captured = false;
       el.classList.add("is-dragging");
-      if (el.setPointerCapture && e.pointerId != null) {
-        try { el.setPointerCapture(e.pointerId); } catch (err) {}
-      }
+      
+
     });
 
     el.addEventListener("pointermove", function (e) {
@@ -801,6 +810,12 @@ Your organization is growing and needs to allow for more developers to work, wit
       lastX = e.clientX;
       lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
+      if (dragging && !captured && moved > 8 && e.pointerId === pointerId) {
+        captured = true;
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
       if (e.pointerType === "mouse" || dragging) {
         rotY -= dx * 0.009;
         rotX += dy * 0.006;
@@ -811,9 +826,11 @@ Your organization is growing and needs to allow for more developers to work, wit
       if (!dragging) return;
       dragging = false;
       el.classList.remove("is-dragging");
-      if (el.releasePointerCapture && e.pointerId != null) {
-        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (captured && el.releasePointerCapture && pointerId != null) {
+        try { el.releasePointerCapture(pointerId); } catch (err) {}
       }
+      captured = false;
+      pointerId = null;
     }
     el.addEventListener("pointerup", endDrag);
     el.addEventListener("pointercancel", endDrag);

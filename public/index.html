@@ -382,7 +382,7 @@
     
 <div class="sidebar-card profile-card">
   <a class="profile-avatar-link" href="/">
-    <img class="home-avatar" src="/avatar.jpg?v=1796049931" alt="Tian Junkai"
+    <img class="home-avatar" src="/avatar.jpg?v=1796050052" alt="Tian Junkai"
          onerror="this.onerror=null;this.src='\/avatar.svg'">
   </a>
   <h2 class="home-profile-name">Tian Junkai</h2>
@@ -951,6 +951,8 @@
     var hovering = false;
     var dragging = false;
     var lastX = 0, lastY = 0, moved = 0;
+    var pointerId = null;
+    var captured = false;
     var lastT = performance.now();
 
     el.classList.add("sphere-ready");
@@ -1001,6 +1003,12 @@
     el.addEventListener("pointerleave", function () {
       hovering = false;
       paused = false;
+       
+      if (dragging && !captured) {
+        dragging = false;
+        pointerId = null;
+        el.classList.remove("is-dragging");
+      }
     });
 
     el.addEventListener("pointerdown", function (e) {
@@ -1008,10 +1016,11 @@
       moved = 0;
       lastX = e.clientX;
       lastY = e.clientY;
+      pointerId = e.pointerId;
+      captured = false;
       el.classList.add("is-dragging");
-      if (el.setPointerCapture && e.pointerId != null) {
-        try { el.setPointerCapture(e.pointerId); } catch (err) {}
-      }
+      
+
     });
 
     el.addEventListener("pointermove", function (e) {
@@ -1021,6 +1030,12 @@
       lastX = e.clientX;
       lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
+      if (dragging && !captured && moved > 8 && e.pointerId === pointerId) {
+        captured = true;
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
       if (e.pointerType === "mouse" || dragging) {
         rotY -= dx * 0.009;
         rotX += dy * 0.006;
@@ -1031,9 +1046,11 @@
       if (!dragging) return;
       dragging = false;
       el.classList.remove("is-dragging");
-      if (el.releasePointerCapture && e.pointerId != null) {
-        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (captured && el.releasePointerCapture && pointerId != null) {
+        try { el.releasePointerCapture(pointerId); } catch (err) {}
       }
+      captured = false;
+      pointerId = null;
     }
     el.addEventListener("pointerup", endDrag);
     el.addEventListener("pointercancel", endDrag);

@@ -385,6 +385,8 @@
     var hovering = false;
     var dragging = false;
     var lastX = 0, lastY = 0, moved = 0;
+    var pointerId = null;
+    var captured = false;
     var lastT = performance.now();
 
     el.classList.add("sphere-ready");
@@ -435,6 +437,12 @@
     el.addEventListener("pointerleave", function () {
       hovering = false;
       paused = false;
+      /* 没来得及接管指针就移出卡片时，避免拖拽状态卡住 */
+      if (dragging && !captured) {
+        dragging = false;
+        pointerId = null;
+        el.classList.remove("is-dragging");
+      }
     });
 
     el.addEventListener("pointerdown", function (e) {
@@ -442,10 +450,11 @@
       moved = 0;
       lastX = e.clientX;
       lastY = e.clientY;
+      pointerId = e.pointerId;
+      captured = false;
       el.classList.add("is-dragging");
-      if (el.setPointerCapture && e.pointerId != null) {
-        try { el.setPointerCapture(e.pointerId); } catch (err) {}
-      }
+      /* 这里不能立刻 setPointerCapture：指针被容器接管后，click 的目标
+         会从标签链接变成容器，标签就再也点不动了。拖过阈值再接管。 */
     });
 
     el.addEventListener("pointermove", function (e) {
@@ -455,6 +464,12 @@
       lastX = e.clientX;
       lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
+      if (dragging && !captured && moved > 8 && e.pointerId === pointerId) {
+        captured = true;
+        if (el.setPointerCapture) {
+          try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
       if (e.pointerType === "mouse" || dragging) {
         rotY -= dx * 0.009;
         rotX += dy * 0.006;
@@ -465,9 +480,11 @@
       if (!dragging) return;
       dragging = false;
       el.classList.remove("is-dragging");
-      if (el.releasePointerCapture && e.pointerId != null) {
-        try { el.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (captured && el.releasePointerCapture && pointerId != null) {
+        try { el.releasePointerCapture(pointerId); } catch (err) {}
       }
+      captured = false;
+      pointerId = null;
     }
     el.addEventListener("pointerup", endDrag);
     el.addEventListener("pointercancel", endDrag);
