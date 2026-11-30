@@ -1,12 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
-  <title id="t">BLOG POP</title>
-  <desc id="d">黄色圆角底、粗黑描边的折角稿纸应用图标，青色折角与青色正文线</desc>
-  <rect width="512" height="512" rx="104" fill="#f6d303"/>
-  <g transform="rotate(-6 256 256)">
-    <path d="M112 118q0-16 16-16h206l72 72v260q0 16-16 16H128q-16 0-16-16Z" fill="#fffdf6" stroke="#010101" stroke-width="20" stroke-linejoin="round"/>
-    <path d="M334 102l72 72h-56q-16 0-16-16Z" fill="#01ebfb" stroke="#010101" stroke-width="20" stroke-linejoin="round"/>
-    <rect x="152" y="228" width="146" height="44" rx="10" fill="#fb197e" stroke="#010101" stroke-width="16"/>
-    <path d="M152 330h192" fill="none" stroke="#010101" stroke-width="22" stroke-linecap="round"/>
-    <path d="M152 396h126" fill="none" stroke="#01ebfb" stroke-width="22" stroke-linecap="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">BLOG POP</title>
+  <desc id="desc">波普风博客创作与发布工作台图标</desc>
+  <image href="blog-pop.png" width="1024" height="1024"/>
 </svg>
