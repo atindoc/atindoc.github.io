@@ -4861,6 +4861,11 @@ html[data-theme="dark"] .star-panel {
     box-shadow: none;
     outline: none;
 }
+/* 点搜索结果时不再出现深色描边 */
+.searchResults li .entry-link:focus,
+.searchResults li .entry-link:focus-visible {
+    outline: none;
+}
 
 /* 分类卡片：只露 5 行，可上下滚动（打字机感） */
 .sidebar-terms-scroll {
