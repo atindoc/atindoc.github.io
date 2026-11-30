@@ -6557,13 +6557,26 @@ html[data-theme="dark"] {
     }
 }
 
-/* 文章标题直接显示在头图上，不再使用灰色毛玻璃底板。 */
-.post-hero-inner {
+/* 详情页不再为封面保留大块头图区域，标题卡仍使用毛玻璃。 */
+.post-hero {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
     background: transparent !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
+    display: block;
+}
+.post-hero::after {
+    display: none;
+}
+.post-hero-inner {
+    width: 100%;
+    margin: 0 0 12px;
+    background: var(--frost-bg) !important;
+    border-color: var(--frost-border) !important;
+    box-shadow: var(--glass-shadow) !important;
+    backdrop-filter: blur(var(--frost-blur)) !important;
+    -webkit-backdrop-filter: blur(var(--frost-blur)) !important;
 }
 
 /* 搜索结果使用方角，并在标题右侧显示最近编辑时间。 */
@@ -6578,9 +6591,10 @@ html[data-theme="dark"] {
 .search-result-edited {
     flex: 0 0 auto;
     margin-left: auto;
-    color: var(--secondary);
-    font-size: 12px;
-    font-weight: 400;
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0.82;
     white-space: nowrap;
 }
 @media (max-width: 520px) {

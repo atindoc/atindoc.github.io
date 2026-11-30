@@ -31,11 +31,11 @@ const formatRelativeTime = (value) => {
     const month = 30 * day;
     const year = 365 * day;
 
-    if (elapsed < hour) return '刚刚编辑';
-    if (elapsed < day) return `${Math.floor(elapsed / hour)} 小时前编辑`;
-    if (elapsed < month) return `${Math.floor(elapsed / day)} 天前编辑`;
-    if (elapsed < year) return `${Math.floor(elapsed / month)} 个月前编辑`;
-    return `${Math.floor(elapsed / year)} 年前编辑`;
+    if (elapsed < hour) return '刚刚';
+    if (elapsed < day) return `${Math.floor(elapsed / hour)} 小时前`;
+    if (elapsed < month) return `${Math.floor(elapsed / day)} 天前`;
+    if (elapsed < year) return `${Math.floor(elapsed / month)} 个月前`;
+    return `${Math.floor(elapsed / year)} 年前`;
 };
 
 let fuse;
