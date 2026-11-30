@@ -5,10 +5,10 @@
 &lt;p&gt;person labeled from &lt;code&gt;0&lt;/code&gt; to &lt;code&gt;n-1&lt;/code&gt;&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;restrictions[i] = [x_i, y_i] means that person &lt;code&gt;x[i]&lt;/code&gt; and person &lt;code&gt;y[i]&lt;/code&gt; cangnot become frieds.&lt;/p&gt;
+&lt;p&gt;restrictions[i] = [$x_i$, $y_i$] means that person &lt;code&gt;x[i]&lt;/code&gt; and person &lt;code&gt;y[i]&lt;/code&gt; cangnot become frieds.&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;requests[j] = [u_j, v_j] is a friend request&lt;/p&gt;
+&lt;p&gt;requests[j] = [$u_j$, $v_j$] is a friend request&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;以 Example 1 为例:&lt;/p&gt;

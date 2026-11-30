@@ -17,9 +17,9 @@ cover:
 
 1. person labeled from `0` to `n-1`
 
-2. restrictions[i] = [x_i, y_i] means that person `x[i]`  and person `y[i]` cangnot become frieds.
+2. restrictions[i] = [$x_i$, $y_i$] means that person `x[i]`  and person `y[i]` cangnot become frieds.
 
-3. requests[j] = [u_j, v_j] is a friend request 
+3. requests[j] = [$u_j$, $v_j$] is a friend request 
 
 
 以 Example 1 为例:
