@@ -22,6 +22,9 @@
     --font-sans: var(--font-kai);
     --font-mono: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono",
         "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    /* 正文（含正文里的标题）：英文 Cascadia Code，中文霞鹜文楷 */
+    --font-body: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai",
+        "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", serif;
 }
 
 /* ---------- paper palette ---------- */
@@ -636,6 +639,18 @@ html[data-theme="dark"] .sidebar-card {
     transform: translateY(-3px);
     box-shadow: var(--shadow);
     border-color: var(--accent-line);
+}
+
+/* 整卡可点击：主页卡片文字可选中，其余列表卡片点击即跳转 */
+.post-entry[data-card-href],
+.post-card[data-card-href] {
+    cursor: pointer;
+}
+.post-entry[data-card-href] {
+    user-select: none;
+}
+.post-card[data-card-href] .post-card-inner {
+    cursor: text;
 }
 
 .entry-header h2 {
@@ -5720,8 +5735,7 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
 
 /* 正文：英文 Cascadia Code，中文霞鹜文楷（自托管子集，见 fonts.css） */
 .post-content {
-    font-family: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai",
-        "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", serif;
+    font-family: var(--font-body);
     overflow-wrap: break-word;
     word-break: break-word;
 }
@@ -5743,15 +5757,14 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     height: auto;
 }
 
-/* 正文标题保持书卷气，不使用等宽字体 */
+/* 正文标题跟随正文字体栈：与正文保持一致，开头的大标题不再单独用衬线 */
 .post-content h1,
 .post-content h2,
 .post-content h3,
 .post-content h4,
 .post-content h5,
 .post-content h6 {
-    font-family: "Gelasio", Georgia, "LXGW WenKai", "霞鹜文楷", "Kaiti SC",
-        "STKaiti", "KaiTi", serif;
+    font-family: var(--font-body);
     letter-spacing: 0.01em;
 }
 /* 行内代码与代码块使用等宽字体 */
@@ -5840,8 +5853,10 @@ h1, h2, h3, h4, h5, h6 {
 body {
     font-variant-numeric: lining-nums;
 }
+/* 正文里的英文数字由 Cascadia 等宽字形提供（本身就是等高数字）；
+   文章标题回退到 Gelasio 时也保持等高，避免 3/4/9 下坠造成“数字错位” */
 .post-content {
-    font-variant-numeric: normal;
+    font-variant-numeric: lining-nums;
 }
 
 /* 导航栏字号 */
@@ -6464,6 +6479,11 @@ details > summary {
     color: inherit;
     text-decoration: none;
 }
+/* 主页卡片标题里的文字仍可拖选复制（新版 Chromium 默认会把链接拖成“拖动链接”） */
+.post-card-title a {
+    -webkit-user-drag: none;
+    user-select: text;
+}
 .post-card-title a:hover {
     color: var(--accent);
 }
@@ -6629,4 +6649,12 @@ html[data-theme="dark"] {
     .search-result-edited {
         margin-left: 0;
     }
+}
+
+/* 导航栏：鼠标悬浮时只改变文字颜色，不再出现浅蓝色底 */
+.menu > li > a:hover,
+.menu > li > a:focus-visible,
+.menu > li.has-children:hover > a,
+.menu > li.has-children:focus-within > a {
+    background: transparent !important;
 }

@@ -656,26 +656,19 @@
 </script>
 
 <script>
-/* 主页卡片：拖动选择文字时不触发跳转 */
+/* 卡片：点击整张卡片跳转（卡片内自带的链接/按钮保留自己的行为） */
 (function () {
   function init() {
-    document.querySelectorAll(".post-card-title a, .post-card-cover").forEach(function (a) {
-      if (a.dataset.cardDragBound === "1") return;
-      a.dataset.cardDragBound = "1";
-      var startX = 0, startY = 0, dragging = false;
-      a.addEventListener("pointerdown", function (e) {
-        startX = e.clientX;
-        startY = e.clientY;
-        dragging = false;
-      });
-      a.addEventListener("pointermove", function (e) {
-        if (Math.abs(e.clientX - startX) > 6 || Math.abs(e.clientY - startY) > 6) dragging = true;
-      });
-      a.addEventListener("click", function (e) {
-        if (dragging) {
-          e.preventDefault();
-          dragging = false;
-        }
+    document.querySelectorAll("[data-card-href]").forEach(function (card) {
+      if (card.dataset.cardBound === "1") return;
+      card.dataset.cardBound = "1";
+      card.addEventListener("click", function (e) {
+        var target = e.target;
+        if (target && target.closest && target.closest("a, button, input, select, textarea, label, summary")) return;
+        var href = card.getAttribute("data-card-href");
+        if (!href) return;
+        if (window.__pjaxVisit) window.__pjaxVisit(href);
+        else window.location.href = href;
       });
     });
   }
@@ -684,32 +677,6 @@
   } else {
     init();
   }
-  window.__onNavigate(init);
-})();
-</script>
-
-<script>
-/* 全站：禁止链接/图片被拖动，但保留文字拖选 */
-(function () {
-  document.addEventListener(
-    "dragstart",
-    function (e) {
-      if (e.target && e.target.closest && e.target.closest("a, img")) e.preventDefault();
-    },
-    true
-  );
-
-  function init() {
-    document.querySelectorAll("a[href], img").forEach(function (el) {
-      el.setAttribute("draggable", "false");
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
-  window.addEventListener("load", init);
   window.__onNavigate(init);
 })();
 </script>

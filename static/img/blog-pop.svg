@@ -1,10 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">BLOG POP</title>
-  <desc id="desc">A bold paper page with a coral header and black text lines</desc>
-  <rect x="196" y="176" width="640" height="700" fill="#000000"/>
-  <rect x="148" y="128" width="640" height="700" fill="#fdf6e3" stroke="#000000" stroke-width="44"/>
-  <rect x="170" y="150" width="596" height="176" fill="#ff6b6b"/>
-  <rect x="228" y="430" width="464" height="52" fill="#000000"/>
-  <rect x="228" y="540" width="400" height="52" fill="#000000"/>
-  <rect x="228" y="650" width="336" height="52" fill="#000000"/>
+  <desc id="desc">波普风博客创作与发布工作台图标</desc>
+  <image href="blog-pop.png" width="1024" height="1024"/>
 </svg>

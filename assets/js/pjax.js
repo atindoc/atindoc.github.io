@@ -23,6 +23,24 @@
   var hasNavigated = false;
   var currentKey = "";
 
+  /* 选中文字后的 click 不触发链接：拖选或双击选词都会留下选区 */
+  document.addEventListener(
+    "click",
+    function (event) {
+      var sel = window.getSelection && window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.toString().trim()) return;
+      var node = sel.anchorNode;
+      if (node && node.nodeType === 3) node = node.parentNode;
+      var nav = event.target && event.target.closest ? event.target.closest("a[href], [data-card-href]") : null;
+      if (!nav || !node) return;
+      if (node === nav || nav.contains(node)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    },
+    true
+  );
+
   var reduceMotion = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
@@ -283,6 +301,20 @@
         busy = false;
       });
   }
+
+  /* 供整卡点击等脚本复用同文档导航 */
+  window.__pjaxVisit = function (href) {
+    if (!href) return;
+    var probe = document.createElement("a");
+    probe.setAttribute("href", href);
+    var url = eligible(probe, null);
+    if (!url) {
+      location.href = href;
+      return;
+    }
+    if (busy) return;
+    navigate(url, "push");
+  };
 
   document.addEventListener(
     "click",

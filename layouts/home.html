@@ -26,7 +26,7 @@
       {{- with .Params.cover }}{{ with .image }}{{ $cover = . }}{{ end }}{{ end }}
       {{- $cover = partial "resolve_cover.html" (dict "page" $p "cover" $cover) }}
       {{- if not $cover }}{{ $cover = site.Params.defaultCover }}{{ end }}
-      <article class="post-card">
+      <article class="post-card" data-card-href="{{ $p.RelPermalink }}">
         {{- with $cover }}
         <a class="post-card-cover" href="{{ $p.RelPermalink }}" aria-hidden="true" tabindex="-1" draggable="false">
           <img src="{{ if hasPrefix . "http" }}{{ . }}{{ else }}{{ . | relURL }}{{ end }}"

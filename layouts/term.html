@@ -38,9 +38,9 @@
 
 {{- $paginator := .Paginate .Pages }}
 {{- range $paginator.Pages }}
-<article class="post-entry">
+<article class="post-entry" data-card-href="{{ .RelPermalink }}">
   <header class="entry-header">
-    <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
+    <h2><a href="{{ .RelPermalink }}" draggable="false">{{ .Title }}</a></h2>
   </header>
   {{- if ne (.Param "hideSummary") true }}
   <div class="entry-content">
