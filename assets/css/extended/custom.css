@@ -6637,13 +6637,14 @@ details > summary {
     transform: none;
 }
 
-/* 目录：悬浮不变色，只有点击选中才出现底色，且文字颜色不变 */
+/* 目录：悬浮时和主页「分类」一样出现浅色底、文字变主题色 */
 .post-toc-body a:hover {
-    background: transparent !important;
-    color: #111111 !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
 }
 html[data-theme="dark"] .post-toc-body a:hover {
-    color: #ececec !important;
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
 }
 .post-toc-body a.toc-clicked {
     background: var(--select-bg) !important;
