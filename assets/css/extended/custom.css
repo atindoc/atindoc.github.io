@@ -69,6 +69,29 @@
 /* ---------- base ---------- */
 html {
     scroll-behavior: smooth;
+    /* 画布底色：页面渲染前也保持纸色，避免切页时闪白 */
+    background-color: #fbfbfd;
+}
+
+html[data-theme="dark"] {
+    background-color: #0d0e12;
+}
+
+/* 跨文档页面切换：原生 View Transitions 交叉淡入（Chrome/Edge/Safari 18+） */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
 }
 
 body {
@@ -5768,6 +5791,22 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     src: url("/fonts/uikai.woff2") format("woff2");
     font-display: swap;
     font-weight: 400;
+}
+
+/* 代码字体：Cascadia Code（本地 latin 子集，替代 jsDelivr 阻塞式样式表） */
+@font-face {
+    font-family: "Cascadia Code";
+    src: url("/fonts/cascadia-400.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Cascadia Code";
+    src: url("/fonts/cascadia-700.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
 }
 
 /* 界面英文字体：Gelasio（Georgia 同度量开源字体，本地） */

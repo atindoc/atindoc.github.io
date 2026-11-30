@@ -698,3 +698,48 @@
     .catch(function () {});
 })();
 </script>
+
+{{- /* 预取兜底：不支持 Speculation Rules 的浏览器，在悬停/触摸/聚焦时预取同站页面 */}}
+<script>
+(function () {
+  if (window.HTMLScriptElement && HTMLScriptElement.supports &&
+      HTMLScriptElement.supports("speculationrules")) return;
+
+  var seen = Object.create(null);
+  var budget = 12;
+
+  function target(e) {
+    var el = e.target;
+    if (!el || !el.closest) return null;
+    var a = el.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return null;
+    var u;
+    try {
+      u = new URL(a.getAttribute("href"), location.href);
+    } catch (err) {
+      return null;
+    }
+    if (!/^https?:$/.test(u.protocol) || u.origin !== location.origin) return null;
+    u.hash = "";
+    if (u.href === location.origin + location.pathname + location.search) return null;
+    return u.href;
+  }
+
+  function prefetch(href) {
+    if (!href || seen[href] || budget <= 0) return;
+    seen[href] = true;
+    budget--;
+    var link = document.createElement("link");
+    link.rel = "prefetch";
+    link.as = "document";
+    link.href = href;
+    document.head.appendChild(link);
+  }
+
+  ["pointerover", "pointerdown", "touchstart", "focusin"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      prefetch(target(e));
+    }, { capture: true, passive: true });
+  });
+})();
+</script>

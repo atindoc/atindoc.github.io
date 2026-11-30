@@ -1,10 +1,23 @@
-{{- /* 自定义 head：本地字体 + CDN 字体 */ -}}
+{{- /* 首屏关键样式：在任何外部资源返回前，先把画布刷成纸色，避免切页白闪 */ -}}
+<style>
+    html { background-color: #fbfbfd; }
+    html[data-theme="dark"] { background-color: #0d0e12; }
+</style>
+{{- /* 同站链接预取：悬停/按下即预取目标页，切页几乎零等待 */ -}}
+<script type="speculationrules">
+    {
+        "prefetch": [
+            {
+                "source": "document",
+                "where": { "href_matches": "/*" },
+                "eagerness": "moderate"
+            }
+        ]
+    }
+</script>
+{{- /* 自定义 head：本地字体（全部同源，避免 CDN 样式表阻塞渲染） */ -}}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/uikai.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-400.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-600.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/gelasio-700.woff2">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@5.3.0/latin-400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cascadia-code@5.3.0/latin-700.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-regular.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/lxgwwenkai-bold.css">
