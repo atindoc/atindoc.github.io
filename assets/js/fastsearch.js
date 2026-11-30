@@ -162,6 +162,11 @@ const performSearch = () => {
 
     const searchOptions = params.fuseOpts?.limit ? { limit: params.fuseOpts.limit } : undefined;
     const results = searchOptions ? fuse.search(query, searchOptions) : fuse.search(query);
+    results.sort((a, b) => {
+        const aTime = new Date(a.item.lastmod || 0).getTime();
+        const bTime = new Date(b.item.lastmod || 0).getTime();
+        return bTime - aTime;
+    });
     renderResults(results);
 };
 
