@@ -22,8 +22,8 @@ links:
     url: "https://anxforever.cn/"
     avatar: "/img/links/anx.png"
     description: ""
-  - name: "Home"
+  - name: "Saugi"
     url: "https://saugi.me/"
-    avatar: "/img/links/home.png"
+    avatar: "/img/links/saugi.png"
     description: ""
 ---
