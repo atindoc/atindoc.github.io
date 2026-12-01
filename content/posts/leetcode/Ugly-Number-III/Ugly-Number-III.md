@@ -4,7 +4,7 @@ date: "2026-12-01T08:00:09+08:00"
 draft: false
 url: "/posts/leetcode/Ugly-Number-III/"
 categories: ["leetcode"]
-tags: ["leetcode"]
+tags: ["leetcode", "binary research"]
 summary: ""
 cover:
   image: "cover.jpg"

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Binary Research on Tian Junkai's Blog Space</title><link>https://atomgreen.cn/tags/binary-research/</link><description>Recent content in Binary Research on Tian Junkai's Blog Space</description><generator>Hugo</generator><language>zh-CN</language><lastBuildDate>Tue, 01 Dec 2026 08:00:09 +0800</lastBuildDate><atom:link href="https://atomgreen.cn/tags/binary-research/index.xml" rel="self" type="application/rss+xml"/><item><title>Ugly Number III (丑数)</title><link>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</link><pubDate>Tue, 01 Dec 2026 08:00:09 +0800</pubDate><guid>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</guid><description>&lt;h1 id="ugly-number-iii-丑数"&gt;Ugly Number III (丑数)&lt;/h1&gt;
+&lt;h2 id="题目理解"&gt;题目理解&lt;/h2&gt;
+&lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
+&lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code&gt;&lt;span class="lnt"&gt;1
+&lt;/span&gt;&lt;span class="lnt"&gt;2
+&lt;/span&gt;&lt;span class="lnt"&gt;3
+&lt;/span&gt;&lt;span class="lnt"&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class="lntd"&gt;
+&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;n = 3
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;a = 2
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;b = 3
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;c = 5
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;Output:&lt;/p&gt;
+&lt;p&gt;4&lt;/p&gt;
+&lt;p&gt;解释, Ugly Number 是可以被 a/b/c 整除的一个数字, 这里输入 &lt;code&gt;2, 3, 5&lt;/code&gt;, 顺序就是 &lt;code&gt;2, 3, 4, 5, 6, 8 ...&lt;/code&gt;, 所以第3 个数字就是 5&lt;/p&gt;
+&lt;h2 id="解题思路"&gt;解题思路&lt;/h2&gt;
+&lt;h3 id="方法一-暴力枚举"&gt;方法一: 暴力枚举&lt;/h3&gt;
+&lt;p&gt;上限是 最小的数字 乘以 4, 这样一定可以找到一个, 然后参与排序,插入当前数组的最小的位置. 然后更新这个数字为其倍数, 然后接着排序, 插入.&lt;/p&gt;</description></item></channel></rss>
