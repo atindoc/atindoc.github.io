@@ -3127,11 +3127,13 @@ html[data-theme="dark"] .home-pagination .page-btn.current {
     box-shadow: var(--shadow);
 }
 .book-card-cover {
+    display: block;
     width: 100%;
-    max-width: 220px;
+    max-width: 260px;
+    aspect-ratio: 16 / 9;
     height: auto;
-    max-height: 280px;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
     border-radius: 10px;
     box-shadow: 0 14px 28px -20px rgba(0, 0, 0, 0.55);
 }
@@ -3140,13 +3142,13 @@ html[data-theme="dark"] .home-pagination .page-btn.current {
     align-items: center;
     justify-content: center;
     width: 100%;
-    max-width: 220px;
-    aspect-ratio: 3 / 4;
+    max-width: 260px;
+    aspect-ratio: 16 / 9;
     border-radius: 10px;
     background: var(--accent-soft);
     color: var(--accent);
-    font-size: 52px;
-    font-weight: 700;
+    font-size: 22px;
+    font-weight: 600;
 }
 .book-card-title {
     margin: 16px 0 6px;
@@ -3319,8 +3321,10 @@ html[data-theme="dark"] .chapter-card:hover {
     }
     .book-card-cover,
     .book-card-placeholder {
-        width: 140px;
-        height: 195px;
+        width: 100%;
+        max-width: 220px;
+        aspect-ratio: 16 / 9;
+        height: auto;
     }
     .chapter-grid {
         grid-template-columns: 1fr;
@@ -3338,9 +3342,9 @@ html[data-theme="dark"] .chapter-card:hover {
     box-shadow: 0 18px 46px -32px rgba(15, 23, 42, 0.5);
 }
 .book-card-cover {
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
     background: rgba(15, 23, 42, 0.05);
-    padding: 6px;
 }
 .books-header .post-description {
     display: inline-block;

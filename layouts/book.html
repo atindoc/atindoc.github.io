@@ -1,6 +1,6 @@
 {{- define "main" }}
 {{- $info := partial "book_info.html" . }}
-{{- $cover := $info.cover }}
+{{- $cover := partial "resolve_cover.html" (dict "page" . "cover" $info.cover) }}
 {{- $chapters := where .RegularPagesRecursive "File.BaseFileName" "!=" "Info" }}
 {{- $collection := index (split .File.Dir "/") 1 }}
 {{- $key := lower $collection }}

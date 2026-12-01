@@ -13,10 +13,10 @@
     {{- range .Sections.ByTitle }}
     {{- $book := . }}
     {{- $info := partial "book_info.html" $book }}
-    {{- $cover := $info.cover }}
+    {{- $cover := partial "resolve_cover.html" (dict "page" $book "cover" $info.cover) }}
     <a class="book-card" href="{{ $book.RelPermalink }}">
       {{- with $cover }}
-      <img class="book-card-cover" src="{{ . }}" alt="{{ $info.coverAlt | default $info.title }}" loading="eager">
+      <img class="book-card-cover" src="{{ if hasPrefix . "http" }}{{ . }}{{ else }}{{ . | relURL }}{{ end }}" alt="{{ $info.coverAlt | default $info.title }}" loading="eager">
       {{- else }}
       <span class="book-card-placeholder">{{ substr $info.title 0 1 }}</span>
       {{- end }}

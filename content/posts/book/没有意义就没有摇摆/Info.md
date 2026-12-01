@@ -6,7 +6,7 @@ build:
 summary: ""
 link: ""
 cover:
-  image: "cover.jpg"
+  image: "cover.png"
   alt: "《没有意义就没有摇摆》封面"
 ---
 
