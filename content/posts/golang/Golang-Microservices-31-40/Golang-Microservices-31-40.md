@@ -62,3 +62,13 @@ func GetRoute(ctx context.Context, pickup, destination *types.Coordinate) (*type
 }
 ```
 
+
+
+## 33. Preparing for External API Failures
+
+
+
+
+
+## Gracefull shutdown
+
