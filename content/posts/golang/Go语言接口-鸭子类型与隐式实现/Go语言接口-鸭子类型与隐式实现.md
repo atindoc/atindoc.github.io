@@ -29,9 +29,8 @@ type NormalTruck struct {
 定义接口 Truck(表示Truck 的行为):
 
 ```go
-type NormalTruck struct {
-	id    string
-	cargo int
+type Truck interface {
+	LoadCargo() error
 }
 ```
 
@@ -45,9 +44,9 @@ func (t NormalTruck) LoadCargo() error {
 
 ## 正文
 
-这里Go 语言实现了Truck 的接口方法, 但是没有使用implements 接口声明. 事实上, 这和Go语言的**"鸭子类型"**(Duck) 接口设计哲学有关. 具体来说, 就是:**"它走起来像鸭子、叫起来像鸭子，那它就是鸭子"** .  应用到Go 的接口上, 就是: 
+这里Go 语言实现了Truck 的接口方法, 但是没有使用implements 接口声明. 事实上, 这和Go语言的 **"鸭子类型"** (Duck) 接口设计哲学有关. 具体来说, 就是 **"它走起来像鸭子、叫起来像鸭子，那它就是鸭子"**。应用到Go 的接口上, 就是:
 
-<center><b>如果一个类型拥有接口所要求的所有方法，那它就自动实现了该接口<b></center>
+> **如果一个类型拥有接口所要求的所有方法，那它就自动实现了该接口**
 
 再举一个例子:
 
