@@ -300,7 +300,72 @@ UserService -> UserRepository
 
 ## 27. Why Kubernetes and Tilt
 
+**Tilt:** 
 
+- Centralized services logs.
+- Local code live sync
+
+
+
+**Kubernetes:**
+
+- Auto-scaling
+- Load balancing
+- Self healing
+
+
+
+## 29. Role of the API Gateway
+
+   
+
+|  Trip Service   |             |
+| :-------------: | :---------: |
+| Driver Service  | Api Gateway |
+| Payment Service |             |
+
+**Api-gateway:** manage all of the other services from the outside world. 
+
+- We don't want to expose our internal services to the outside world.
+
+
+
+**Things to worry about:**
+
+- Increased response time due to the additional network hop through the Api gateway
+- Call aggregation: you can call different service.
+- 3rd party vendors ? See if they are worthy or not.
+
+
+
+## 30. Implementing an HTTP Server
+
+
+
+1. Create first handler or endpoint.
+
+   
+
+2.  `http.go` to save so that we import everything from at HTTP
+
+   
+
+3. `types.go`  a simple struct to hold the types that the front end is going to send on.
+
+
+
+4. `json.go`  create a `json.NewEncoder(w)` 写入`w` 中.
+
+   ```go
+   func writeJSON(w http.ResponseWriter, status int, data any) error {
+       // 设置响应头的数据为 "application/json"
+   	w.Header().Set("Content-Type", "application/json")
+   	w.WriteHeader(status)
+   	return json.NewEncoder(w).Encode(data)
+   }
+   ```
+
+   
 
 
 
