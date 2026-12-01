@@ -22,10 +22,9 @@
     --font-sans: var(--font-kai);
     --font-mono: "Cascadia Code", "CaskaydiaCove Nerd Font", "JetBrains Mono",
         "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    /* 正文（含正文里的标题）：中英文与标点统一用霞鹜文楷。
-       拉丁若走 Cascadia Code，半角逗号句号会变成粗等宽块，楷体段落被切碎。 */
-    --font-body: "LXGW WenKai", "霞鹜文楷", "Cascadia Code",
-        "CaskaydiaCove Nerd Font", "Kaiti SC", "STKaiti", "KaiTi", serif;
+    /* 正文（含正文里的标题）：英文 Cascadia Code，中文霞鹜文楷 */
+    --font-body: "Cascadia Code", "CaskaydiaCove Nerd Font", "LXGW WenKai",
+        "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", serif;
 }
 
 /* ---------- paper palette ---------- */
@@ -5853,7 +5852,7 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     letter-spacing: 0.005em;
 }
 
-/* 正文：中英文与标点统一用霞鹜文楷（自托管子集，见 fonts.css） */
+/* 正文：英文 Cascadia Code，中文霞鹜文楷（自托管子集，见 fonts.css） */
 .post-content {
     font-family: var(--font-body);
     overflow-wrap: break-word;
