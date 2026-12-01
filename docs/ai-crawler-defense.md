@@ -1,6 +1,9 @@
 # 防 AI 爬虫 / 防整站克隆：Hugo + GitHub Pages + Cloudflare
 
-现状：Hugo 静态站，部署在 GitHub Pages（`atindoc.github.io`），没有自有域名、没有边缘层。
+> **2026-12-01 状态：第一至四节、第六节已全部落地并验证通过。**
+> 主域 `atomgreen.cn` → Cloudflare 橙云 → GitHub Pages，实测 AI 采集类 UA 一律 403，
+> Googlebot / bingbot / Feedly / Inoreader 均正常 200。
+
 静态站的 HTML 一旦发出就可以被任意复制，**真正的拦截只能放在边缘**（Cloudflare），
 `robots.txt` 只是"君子协定"，负责拦住守规矩的爬虫、并留下明确的授权声明。
 
@@ -82,7 +85,7 @@ curl -sI https://atomgreen.cn | grep -i -E 'cf-ray|server'
 
 ## 三、WAF 自定义规则：按 UA 直接封（免费版 5 条规则额度）
 
-Security → WAF → Custom rules → Create rule：
+Security → WAF → Custom rules → Create rule（**已部署，规则名 `block AI crawlers`，动作 Block**）：
 
 - **名称**：`block AI crawlers`
 - **表达式**（直接粘，`or` 全部为小写）：
@@ -123,14 +126,19 @@ Security → WAF → Custom rules → Create rule：
 
 ## 四、速率限制：兜住没被 UA 拦住的匿名采集
 
-Security → WAF → Rate limiting rules（免费版 1 条）：
+Security → WAF → Rate limiting rules（免费版 1 条，**已部署**）：
 
-- 路径：`/`（或整个 hostname）
+- **Rule name**：`rate limit per IP`
+- **匹配表达式**：`http.host eq "atomgreen.cn"`
 - 阈值：`每 IP 每 10 秒 30 次请求`
 - 动作：`Block`，持续时间 `10 分钟`
 - 计数特征：`IP`
 
 对个人博客来说这个阈值足够宽松，正常读者不可能触发；无头爬虫即使换 UA 也会被限速。
+
+实测：同 IP 并发 80 次请求 → 1 个 200、79 个 `429`，封禁期内持续 `429`，
+10 分钟后自动恢复。`/robots.txt`、`/sitemap.xml` 这类小文件仍会被计数，
+所以调试期自己压测会被锁住，等 10 分钟即可。
 
 ---
 
@@ -162,6 +170,19 @@ curl -s https://atomgreen.cn/robots.txt | head
 
 Cloudflare → Security → Events 里按 `User agent` 过滤，能看到每天被拦下的真实来源，
 这也是判断"是不是还在被抓"的最直接依据。
+
+### 2026-12-01 实测结果
+
+| UA | 结果 | 拦截来源 |
+| --- | --- | --- |
+| Chrome / Googlebot / bingbot / Feedly / Inoreader | 200 | — |
+| GPTBot / CCBot / ClaudeBot / Bytespider / Amazonbot / Diffbot | 403 | Cloudflare 内置 AI 爬虫拦截 |
+| Claude-User / PerplexityBot / meta-externalagent | 403 | 自建 WAF 规则 |
+| Scrapy / python-requests / HeadlessChrome | 403 | 自建 WAF 规则 |
+| OAI-SearchBot | 200 | 故意放行（检索类） |
+
+结论：**已知 AI 训练/采集爬虫已无遗漏**，搜索引擎与 RSS 阅读器无损伤。
+剩余缺口是「换 UA + 换 IP」的分布式采集，只能靠第四节限速 + 缓存摊薄成本。
 
 ---
 
