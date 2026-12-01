@@ -175,6 +175,8 @@
 
     var options = { credentials: "same-origin", headers: { "X-Requested-With": "pjax" } };
     if (priority) options.priority = priority;
+    /* refresh 是「再点当前页链接」的软刷新语义，必须绕过浏览器 HTTP 缓存 */
+    if (force) options.cache = "reload";
 
     return fetch(url.href, options)
       .then(function (res) {
