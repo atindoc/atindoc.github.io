@@ -54,6 +54,43 @@
   })();
 </script>
 
+{{- /* 分类卡片：指针停在卡片上时，滚轮只滚动卡片里的分类列表（到两端也不带动整页），
+     避免「想滑分类却滑了整页」 */}}
+<script>
+  (function () {
+    function init() {
+      var cards = document.querySelectorAll(".cat-card");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        if (card.dataset.wheelBound === "1") continue;
+        if (!card.querySelector(".sidebar-terms-scroll")) continue;
+        card.dataset.wheelBound = "1";
+        card.addEventListener("wheel", function (event) {
+          /* Ctrl+滚轮留给浏览器缩放 */
+          if (event.ctrlKey || event.deltaY === 0) return;
+          var box = this.querySelector(".sidebar-terms-scroll");
+          if (!box) return;
+          var max = box.scrollHeight - box.clientHeight;
+          if (max <= 1) return;
+          var dy = event.deltaY;
+          if (event.deltaMode === 1) dy *= 16;
+          else if (event.deltaMode === 2) dy *= box.clientHeight;
+          /* 指针在卡片上就只滚分类列表，到顶/到底也停住，不把整页带着滚 */
+          event.preventDefault();
+          var next = Math.max(0, Math.min(max, box.scrollTop + dy));
+          try {
+            box.scrollTo({ top: next, behavior: "instant" });
+          } catch (err) {
+            box.scrollTop = next;
+          }
+        }, { passive: false });
+      }
+    }
+    init();
+    window.__onNavigate(init);
+  })();
+</script>
+
 {{- /* Live2D 看板娘：本地资源，加载失败自动回退 CDN */}}
 <script>
   (function () {

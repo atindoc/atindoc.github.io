@@ -119,7 +119,8 @@
     return false;
   }
 
-  function eligible(anchor, event) {
+  /* 站内链接解析：只做「能不能走同文档导航」的通用判断，不排除当前页 */
+  function resolve(anchor, event) {
     if (!anchor || !anchor.getAttribute) return null;
     if (anchor.target && anchor.target !== "_self") return null;
     if (anchor.hasAttribute("download")) return null;
@@ -142,7 +143,23 @@
     if (isSkipped(url)) return null;
     if (NON_HTML.test(url.pathname)) return null;
     if (anchor.getAttribute("rel") === "external") return null;
-    if (url.pathname === location.pathname && url.search === location.search) return null;
+    return url;
+  }
+
+  /* /foo/ 与 /foo/index.html 视为同一页 */
+  function pathKey(url) {
+    return url.pathname.replace(/\/index\.html?$/i, "/").replace(/\/+$/, "") || "/";
+  }
+
+  function samePage(url, base) {
+    var here = base ? base : new URL(location.href);
+    return url.origin === here.origin && pathKey(url) === pathKey(here) && url.search === here.search;
+  }
+
+  function eligible(anchor, event) {
+    var url = resolve(anchor, event);
+    if (!url) return null;
+    if (samePage(url)) return null;
     return url;
   }
 
@@ -150,10 +167,11 @@
     return entry && Date.now() - entry.ts < CACHE_TTL;
   }
 
-  function fetchPage(url, priority) {
+  function fetchPage(url, priority, force) {
     var key = keyOf(url);
     var entry = cache.get(key);
-    if (fresh(entry)) return Promise.resolve({ doc: entry.doc, url: entry.url });
+    if (!force && fresh(entry)) return Promise.resolve({ doc: entry.doc, url: entry.url });
+    if (force) cache.delete(key);
 
     var options = { credentials: "same-origin", headers: { "X-Requested-With": "pjax" } };
     if (priority) options.priority = priority;
@@ -328,12 +346,13 @@
     hasNavigated = true;
 
     /* pop 时 location 已变成目标页，再记录会覆盖目标页的历史位置 */
-    if (mode !== "pop") {
+    if (mode !== "pop" && mode !== "refresh") {
       positions.set(keyOf(new URL(location.href)), window.scrollY);
       rememberScroll();
     }
 
-    fetchPage(url)
+    /* refresh：再点当前页链接时当作软刷新，绕过缓存重新取一次 */
+    fetchPage(url, undefined, mode === "refresh")
       .then(function (result) {
         return ensureHeadAssets(result.doc).then(function () {
           return result;
@@ -362,12 +381,16 @@
     if (!href) return;
     var probe = document.createElement("a");
     probe.setAttribute("href", href);
-    var url = eligible(probe, null);
+    var url = resolve(probe, null);
     if (!url) {
       location.href = href;
       return;
     }
     if (busy) return;
+    if (samePage(url)) {
+      navigate(url, "refresh");
+      return;
+    }
     navigate(url, "push");
   };
 
@@ -409,8 +432,19 @@
         return;
       }
 
-      var url = eligible(anchor, event);
-      if (!url || busy) return;
+      var url = resolve(anchor, event);
+      if (!url) return;
+
+      /* 点当前页的链接（如已在首页再点「首页」）：原来是浏览器整页刷新，
+       * 会白屏闪一下。这里改成同文档软刷新：重取一次内容、回到顶部，不动历史。 */
+      if (samePage(url)) {
+        event.preventDefault();
+        if (busy) return;
+        navigate(url, "refresh");
+        return;
+      }
+
+      if (busy) return;
       event.preventDefault();
       navigate(url, "push");
     },
