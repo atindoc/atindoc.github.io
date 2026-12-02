@@ -144,5 +144,41 @@ pkg.go.dev/net/http#Server.Shutdown
 
 ## 35. WebSockets (The WebSocket API)
 
+### backend 需要去寻找 driver
 
 
+
+### driver 发送接单情况
+
+
+
+## 36. Implementing WebSocket connections
+
+1. 创建 `handleDriversWebSocket` 和`handleRidersWebSocket`
+
+   ```go
+   mux.HandleFunc("/ws/drivers", handleDriversWebSocket)
+   mux.HandleFunc("/ws/riders", handleRidersWebSocket)
+   ```
+
+2.  get gorilla/websocket
+
+   `go get -u github.com/gorilla/mux`
+
+   使用`upgrader` 来升级`http` 连接 :
+
+   ```go
+   var upgrader = websocket.Upgrader{
+   	CheckOrigin: func(r *http.Request) bool {
+   		return true
+   	},
+   }
+   ```
+
+   ```go
+   	conn, err := upgrader.Upgrade(w, r, nil)
+   ```
+
+    
+
+   
