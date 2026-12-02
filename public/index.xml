@@ -99,7 +99,8 @@
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
 &lt;/div&gt;
 &lt;/div&gt;&lt;h2 id="33-preparing-for-external-api-failures"&gt;33. Preparing for External API Failures&lt;/h2&gt;
-&lt;h2 id="gracefull-shutdown"&gt;Gracefull shutdown&lt;/h2&gt;</description></item><item><title>Ugly Number III (丑数)</title><link>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</link><pubDate>Tue, 01 Dec 2026 08:00:09 +0800</pubDate><guid>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</guid><description>&lt;h1 id="ugly-number-iii-丑数"&gt;Ugly Number III (丑数)&lt;/h1&gt;
+&lt;h2 id="34-graceful-shutdown-优雅关闭"&gt;34. Graceful shutdown (优雅关闭)&lt;/h2&gt;
+&lt;p&gt;pkg.go.dev/net/http#Server.Shutdown&lt;/p&gt;</description></item><item><title>Ugly Number III (丑数)</title><link>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</link><pubDate>Tue, 01 Dec 2026 08:00:09 +0800</pubDate><guid>https://atomgreen.cn/posts/leetcode/Ugly-Number-III/</guid><description>&lt;h1 id="ugly-number-iii-丑数"&gt;Ugly Number III (丑数)&lt;/h1&gt;
 &lt;h2 id="题目理解"&gt;题目理解&lt;/h2&gt;
 &lt;div class="highlight"&gt;&lt;div class="chroma"&gt;
 &lt;table class="lntable"&gt;&lt;tr&gt;&lt;td class="lntd"&gt;

@@ -81,7 +81,8 @@
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
 &lt;/div&gt;
 &lt;/div&gt;&lt;h2 id="33-preparing-for-external-api-failures"&gt;33. Preparing for External API Failures&lt;/h2&gt;
-&lt;h2 id="gracefull-shutdown"&gt;Gracefull shutdown&lt;/h2&gt;</description></item><item><title>Golang Microsevices: 21-30</title><link>https://atomgreen.cn/posts/golang/Golang-Microsevices-21-40/</link><pubDate>Sun, 29 Nov 2026 13:10:57 +0800</pubDate><guid>https://atomgreen.cn/posts/golang/Golang-Microsevices-21-40/</guid><description>&lt;h1 id="golang-microservices-21-30"&gt;Golang Microservices: 21-30&lt;/h1&gt;
+&lt;h2 id="34-graceful-shutdown-优雅关闭"&gt;34. Graceful shutdown (优雅关闭)&lt;/h2&gt;
+&lt;p&gt;pkg.go.dev/net/http#Server.Shutdown&lt;/p&gt;</description></item><item><title>Golang Microsevices: 21-30</title><link>https://atomgreen.cn/posts/golang/Golang-Microsevices-21-40/</link><pubDate>Sun, 29 Nov 2026 13:10:57 +0800</pubDate><guid>https://atomgreen.cn/posts/golang/Golang-Microsevices-21-40/</guid><description>&lt;h1 id="golang-microservices-21-30"&gt;Golang Microservices: 21-30&lt;/h1&gt;
 &lt;h2 id="22-mac-linux-setup"&gt;22. Mac-Linux Setup&lt;/h2&gt;
 &lt;h2 id="23-structuring-a-microservice-project"&gt;23. Structuring a Microservice project&lt;/h2&gt;
 &lt;ol&gt;
