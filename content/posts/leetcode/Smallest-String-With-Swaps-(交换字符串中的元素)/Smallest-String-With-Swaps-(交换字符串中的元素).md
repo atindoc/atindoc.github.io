@@ -38,12 +38,19 @@ Output: `"bacd"`
 
 
 
-### 先按照根节点收集字符
+### 遍历pairs 进行合并
+
+```py
+for a, b in pairs:
+    union(a, b)
+```
+
+### 按照根节点收集字符
 
 ```python
 groups = defaultdict(list)
 for i, c in enumerate(s):
-    grous[find[i]].append(c)
+    grous[find(i)].append(c)
 ```
 
 ### 集合中的字符降序排列
