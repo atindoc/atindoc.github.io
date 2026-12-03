@@ -26,4 +26,8 @@ links:
     url: "https://saugi.me/"
     avatar: "/img/links/saugi.png"
     description: ""
+  - name: "justjavac(迷渡)"
+    url: "https://justjavac.com/"
+    avatar: "/img/links/justjavac.ico"
+    description: ""
 ---
