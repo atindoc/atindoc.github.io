@@ -179,6 +179,8 @@ pkg.go.dev/net/http#Server.Shutdown
    	conn, err := upgrader.Upgrade(w, r, nil)
    ```
 
-    
 
-   
+
+## 37. Handling CORS
+
+[CORS 链接](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
