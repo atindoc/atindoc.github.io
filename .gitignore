@@ -2,3 +2,7 @@ resources/
 .hugo_build.lock
 __pycache__/
 .blog-studio-state.json
+
+# Standalone tools belong in /home/arch/MyCode, not in this blog repository.
+/blog-pop/
+/blog-pop-typora-theme/
