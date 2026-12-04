@@ -184,3 +184,46 @@ pkg.go.dev/net/http#Server.Shutdown
 ## 37. Handling CORS
 
 [CORS 链接](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+
+before http request.  
+
+tell the browser that we allow options request.
+
+So all option requests with the method options we want to allow them as well ad we want to set three.
+
+
+
+代码实现CORS 中间件.
+
+```go
+func enableCORS(handler http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+
+		// allow prefight requests from the browser API
+		if r.Method == "OPTIONS" {
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+
+		handler(w, r)
+	}
+}
+```
+
+### 1. 函数作用
+
+接收一个`http.HandleFunc` 作为参数, 返回一个`http.HandleFunc` 
+
+### 2. 设置CORS Headers
+
+```go
+w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+```
+
+设置Access-Control-Allow-Methods, 
+
+
+
