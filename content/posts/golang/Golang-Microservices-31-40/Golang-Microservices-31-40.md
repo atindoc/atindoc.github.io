@@ -223,7 +223,18 @@ func enableCORS(handler http.HandlerFunc) http.HandlerFunc {
 w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 ```
 
-设置Access-Control-Allow-Methods, 
+设置Access-Control-Allow-Methods, 它告诉浏览器：
+
+`服务器允许跨域请求使用哪些 HTTP Methods`
+
+### 3. 跨域请求中允许携带哪些自定义 Request Headers
+
+```go
+Content-Type: application/json
+Authorization: Bearer abc123
+```
+
+
 
 
 
