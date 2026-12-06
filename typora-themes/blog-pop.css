@@ -1174,6 +1174,13 @@ body,
   box-shadow: none !important;
 }
 
+/* Typora 的 base.css 会把 `.outline-content strong` 强制降到 400；内置
+   GitHub 主题看起来一致，是因为它的目录本身也是常规字重。这里让标题中
+   的 **加粗** 继承当前 h1-h6 目录层级的字重，选中前后都不再变细。 */
+#outline-content strong {
+  font-weight: inherit !important;
+}
+
 #outline-content .outline-active {
   font-weight: 700 !important;
   -webkit-text-stroke: 0;
