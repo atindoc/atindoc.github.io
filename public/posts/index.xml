@@ -12,7 +12,7 @@
 &lt;p&gt;追求完美， 对细节把握到极致。&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
-&lt;p&gt;要考虑人性消极的一面。&lt;/p&gt;
+&lt;p&gt;要考虑人性消极的一面。（李尔王）&lt;/p&gt;
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;从事情判断人， 而不是从个人感情。&lt;/p&gt;
@@ -28,6 +28,15 @@
 &lt;/li&gt;
 &lt;li&gt;
 &lt;p&gt;永远不要对成就感到满足， 生活是一连串的发现，学习可以永葆青春。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;不要觉得自己什么都知道，做事情的时候要做好调查。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;要有激情。&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;要有金融学的经验。&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ol&gt;</description></item><item><title>Golang Microservices: 41-50</title><link>https://atomgreen.cn/posts/golang/Golang-Microservices-41-50/</link><pubDate>Sun, 06 Dec 2026 15:23:42 +0800</pubDate><guid>https://atomgreen.cn/posts/golang/Golang-Microservices-41-50/</guid><description>&lt;h1 id="golang-microservices-41-50"&gt;Golang Microservices: 41-50&lt;/h1&gt;
 &lt;h2 id="41-implementing-the-gateway-trip-grpc-client"&gt;41. Implementing the Gateway Trip gRPC Client&lt;/h2&gt;

@@ -6822,3 +6822,36 @@ html[data-theme="dark"] {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* 首页文章封面与 Hot 缩略图统一为固定尺寸。
+   object-fit 会裁切不同宽高比的原图，避免封面把文章卡片撑大。 */
+.post-card-cover,
+body.two-col .post-card-cover {
+    flex: 0 0 60px;
+    width: 60px;
+    height: 45px;
+    max-width: 60px;
+    margin: 18px 0 18px 18px;
+    align-self: flex-start;
+    border-radius: 8px;
+}
+
+.post-card-cover img,
+body.two-col .post-card-cover img {
+    width: 60px;
+    height: 45px;
+    min-height: 0;
+    object-fit: cover;
+}
+
+/* 旧的交错和窄屏规则会切换卡片方向，这里保持封面始终位于标题左侧。 */
+.post-grid .post-card:not(.post-card-more):nth-child(even),
+body.two-col .post-grid .post-card:not(.post-card-more) {
+    flex-direction: row !important;
+}
+
+@media (max-width: 640px) {
+    .post-grid .post-card:not(.post-card-more) {
+        flex-direction: row !important;
+    }
+}
