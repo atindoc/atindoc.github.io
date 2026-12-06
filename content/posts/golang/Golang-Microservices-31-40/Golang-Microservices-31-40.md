@@ -236,5 +236,141 @@ Authorization: Bearer abc123
 
 
 
+### 4. 处理Options 请求
+
+```go
+if r.Method == "OPTIONS" {
+    w.WriteHeader(http.StatusOk)
+    return
+}
+```
+
+如果 `r.Method = "OPTIONS"` , 那么这时候options 是浏览器的预检请求, 并不执行真正的逻辑, 这时候只需要 `w.WriteHeader(http.StatusOk)`, 返回 OK 码.
 
 
+
+
+
+## 38. gRPC Introduction
+
+communicating with the trip service from the gateway via HTTP.
+
+by gRPC
+
+**question:** Why we move from http to gRPC  for these service to service communication.
+
+- High-performance Remote Procedure Call (RPC)  // 高性能远程过程调用
+- Define services and messages schemas in  a `proto` filses, and **code is generated** for both the service and the client
+- Supports simple request/response and streaming RPCs, where servers can send a stream of messages to clients or vice versa.
+
+原本使用http, 这样调用其他服务
+
+```go
+resp, err := http.Get("http://trip-service:8080/trip")
+```
+
+使用gRPC, 可以这样调用:
+
+```go
+resp, err := client.GetTrip(ctx, request)
+```
+
+步骤, 安装三个小工具
+
+1. **安装 Protocol Buffers 编译器**
+
+   `sudo pacman -S protobuf`
+
+   protoc 是 Protocol Buffers 的编译器，用于将 .proto 文件转换成相应的编程语言代码。
+
+2.  **安装 Go 的两个代码生成插件 **
+
+   - `protoc-gen-go` : 生成 Go 数据结构及序列化代码
+   - `protoc-gen-go-grpc` : 生成 gRPC Client 和 Server 接口代码
+
+
+
+## 39. Protocol Buffer file generation process
+
+`protoc` compiler
+
+- generate type-safe Go code from our proto definitions
+- Creates the necessary gRPC client and server code. -> We just need to consume and focus on implementing the business logic.
+- Ensure consistency between services.
+- Automates the code generation process.
+
+
+
+## 40. Defining the Trip Proto
+
+1. create a service
+
+   ```go
+   service TripService {
+     rpc PreviewTrip(PreviewTripRequest) returns (PreviewTripResponse);
+   }
+   ```
+
+   service: 定义一个gRPC 服务
+
+   PreviewTrip: 方法名称
+
+   PreviewTripRequest: 请求参数类型
+
+   PreviewTripResponse: 返回参数类型
+
+2. message
+
+   ```go
+   message PreviewTripRequest {
+     string userID = 1;
+     Coordinate startLocation = 2;
+     Coordinate endLocation = 3;
+   }
+   ```
+
+   这里的message, 类似于 go语言中的struct, 类似于:
+
+   ```go
+   type PreviewTripRequest struct {
+       UserID string
+       startLocation *Coordinate
+       endLocation *Coordinate
+   }
+   ```
+
+3.  repeated: 
+
+   `  repeated Geometry geometry = 1;`  意味着 有一组geometry.
+
+   ```go
+   message Geometry { 
+       repeated Coordinate coordinates = 1; 
+   }
+   ```
+
+   这里出现了新的关键字`repeated` , 类似于 golang 中的`slice`, 
+
+
+
+运行:
+
+`make generate-proto` , 得到 
+
+`shared/proto/trip` 文件夹下面的:
+
+`trip.pb.go`  和`trip_grpc.pb.go` 
+
+
+
+A question: 
+
+if `api-gateway` 和 `trip-service` 是两个 不同的 repository, how do you share code from this definition to multiple repositories ?
+
+
+
+one for gateway
+
+trip
+
+ shared
