@@ -30,4 +30,8 @@ links:
     url: "https://justjavac.com/"
     avatar: "/img/links/justjavac.ico"
     description: ""
+  - name: "pketh.org"
+    url: "https://pketh.org/"
+    avatar: "/img/links/pketh-org.ico"
+    description: ""
 ---
