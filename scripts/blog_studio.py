@@ -157,38 +157,73 @@ def locate_created_markdown(output: str) -> Path | None:
     return None
 
 
+def write_post_cover(md: Path, target: Path, title: str) -> None:
+    """Point a post at its local cover image."""
+    text = md.read_text(encoding="utf-8")
+    cover_block = f'cover:\n  image: "{target.name}"\n  alt: "{title} 封面"'
+    if re.search(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", text):
+        text = re.sub(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", cover_block + "\n", text, count=1)
+    else:
+        end = text.find("\n---", 3)
+        if end < 0:
+            raise ValueError("新文章 front matter 格式异常")
+        text = text[:end] + "\n" + cover_block + text[end:]
+    md.write_text(text, encoding="utf-8")
+
+
+def initialize_book_cover(md: Path, post_cover: Path) -> bool:
+    """Use the first post cover as the permanent book cover, exactly once."""
+    posts_root = (ROOT / "content" / "posts").resolve()
+    try:
+        relative = md.resolve().relative_to(posts_root)
+    except ValueError:
+        return False
+    if len(relative.parts) < 4 or relative.parts[0].lower() != "book":
+        return False
+
+    book_dir = posts_root / relative.parts[0] / relative.parts[1]
+    info = book_dir / "Info.md"
+    if not info.is_file():
+        return False
+
+    # Any real image in the book root means its permanent cover was already set.
+    # Later post covers must remain independent home-page card images.
+    if any(path.is_file() and path.suffix.lower() in IMAGE_EXTS
+           for path in book_dir.iterdir()):
+        return False
+
+    book_cover = book_dir / ("cover" + post_cover.suffix.lower())
+    shutil.copy2(post_cover, book_cover)
+    text = info.read_text(encoding="utf-8")
+    if re.search(r'(?m)^(\s*image:\s*)["\'].*?["\']\s*$', text):
+        text = re.sub(
+            r'(?m)^(\s*image:\s*)["\'].*?["\']\s*$',
+            lambda match: f'{match.group(1)}"{book_cover.name}"',
+            text,
+            count=1,
+        )
+    else:
+        text = text.rstrip() + f'\ncover:\n  image: "{book_cover.name}"\n'
+    info.write_text(text, encoding="utf-8")
+    return True
+
+
 def apply_cover(md: Path, cover_name: str, title: str) -> None:
     source = (COVERS / Path(cover_name).name).resolve()
     if not source.is_file() or source.parent != COVERS.resolve():
         raise ValueError("所选封面不存在")
     target = md.parent / ("cover" + source.suffix.lower())
     shutil.copy2(source, target)
-    text = md.read_text(encoding="utf-8")
-    cover_block = f'cover:\n  image: "{target.name}"\n  alt: "{title} 封面"'
-    if re.search(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", text):
-        text = re.sub(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", cover_block + "\n", text, count=1)
-    else:
-        end = text.find("\n---", 3)
-        if end < 0:
-            raise ValueError("新文章 front matter 格式异常")
-        text = text[:end] + "\n" + cover_block + text[end:]
-    md.write_text(text, encoding="utf-8")
+    write_post_cover(md, target, title)
+    initialize_book_cover(md, target)
 
 
 def apply_inline_cover(md: Path, raw: str, title: str) -> None:
     data, ext = decode_image(raw)
     target = md.parent / ("cover" + ext)
     target.write_bytes(data)
-    text = md.read_text(encoding="utf-8")
-    cover_block = f'cover:\n  image: "{target.name}"\n  alt: "{title} 封面"'
-    if re.search(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", text):
-        text = re.sub(r"(?m)^cover:\s*\n(?:^[ \t]+.*\n?)*", cover_block + "\n", text, count=1)
-    else:
-        end = text.find("\n---", 3)
-        if end < 0:
-            raise ValueError("新文章 front matter 格式异常")
-        text = text[:end] + "\n" + cover_block + text[end:]
-    md.write_text(text, encoding="utf-8")
+    write_post_cover(md, target, title)
+    initialize_book_cover(md, target)
 
 
 def normalize_title(raw: object) -> str:
@@ -537,7 +572,10 @@ function set(value){enabled=value;localStorage.setItem('blog-pop-sound',enabled?
 function sync(){const b=$('#soundToggle');if(!b)return;b.setAttribute('aria-pressed',String(enabled));b.setAttribute('aria-label',enabled?'关闭游戏音效':'开启游戏音效');b.title=`游戏音效：${enabled?'开':'关'}`}
 return{play,set,sync,get enabled(){return enabled}}})();
 gameAudio.sync();$('#soundToggle').onclick=()=>gameAudio.set(!gameAudio.enabled);
-document.addEventListener('beforeinput',e=>{if(!(e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=file]),textarea'))||!e.inputType)return;if(e.inputType.startsWith('insert'))gameAudio.play('type');else if(e.inputType.startsWith('delete'))gameAudio.play('backspace')});
+// Listen after the value changes. Some IMEs (notably when committing Chinese
+// full-width punctuation) skip `beforeinput`, while `input` is guaranteed for
+// an actual edit and still exposes whether text was inserted or deleted.
+document.addEventListener('input',e=>{if(!(e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=file]),textarea'))||!e.inputType)return;if(e.inputType.startsWith('insert'))gameAudio.play('type');else if(e.inputType.startsWith('delete'))gameAudio.play('backspace')});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing)gameAudio.play('enter')},true);
 document.addEventListener('pointerup',e=>{if(e.button===0&&e.target.closest&&e.target.closest('button,.cover-choice,.drop'))gameAudio.play('click')},true);
 async function api(path,data){const r=await fetch(path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:{},body:data?JSON.stringify(data):null});const out=await r.json();if(!r.ok)throw new Error(out.error||'操作失败');return out}

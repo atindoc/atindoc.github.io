@@ -6,6 +6,16 @@
  * 字体直接沿用 Blog Pop 默认字体栈，不再替换成站点字体。
  */
 
+/* Inter 的弯引号和中文正文不协调，四个弯引号改用正文同系的
+   Noto Sans CJK。不放大、不变色，只统一字形风格。 */
+@font-face {
+  font-family: "BP CJK Quotes";
+  src: local("Noto Sans CJK SC Bold"), local("Noto Sans CJK SC");
+  font-weight: 400 900;
+  font-style: normal;
+  unicode-range: U+2018-201D;
+}
+
 /* 中英混排时拉丁字母的 x-height 天生比汉字矮一截，同样 15px 下
    「item / and / divides」会看起来比中文小一号。这里用 size-adjust
    只把拉丁字形放大 10%，汉字字形保持原尺寸，两边都按 15px 排版。
@@ -82,8 +92,8 @@
 
   /* Blog Pop 应用字体栈；后面补上浏览器实际落到的字体，
      保证 Typora 与工作台预览逐字一致 */
-  --bp-sans: "BP Latin", Inter, "Arial Black", Helvetica, "Noto Sans CJK SC",
-    "Noto Sans SC", sans-serif;
+  --bp-sans: "BP CJK Quotes", "BP Latin", Inter, "Arial Black", Helvetica,
+    "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
   /* 代码字体与站点 --font-mono 完全一致：两边的 f、g 字形、字宽、
      连字都落在同一款字体上，预览里长什么样 Typora 里就长什么样。
      末尾显式写 Noto Sans CJK：等宽中文字体会把汉字摊成两个字符宽、
