@@ -173,7 +173,13 @@
     if (!force && fresh(entry)) return Promise.resolve({ doc: entry.doc, url: entry.url });
     if (force) cache.delete(key);
 
-    var options = { credentials: "same-origin", headers: { "X-Requested-With": "pjax" } };
+    var options = {
+      credentials: "same-origin",
+      headers: { "X-Requested-With": "pjax" },
+      /* HTML 在 CDN 上带 max-age=600，默认会直接吃本地旧副本；
+       * 每次导航都做一次条件请求（未变更返回 304），保证发布后立刻看到新内容 */
+      cache: "no-cache"
+    };
     if (priority) options.priority = priority;
     /* refresh 是「再点当前页链接」的软刷新语义，必须绕过浏览器 HTTP 缓存 */
     if (force) options.cache = "reload";
