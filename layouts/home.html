@@ -40,6 +40,8 @@
               <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date | time.Format "2006-01-02" }}</time>
               <span class="sep">·</span>
               <span>{{ .ReadingTime }}min</span>
+              <span class="sep">·</span>
+              <span>{{ .WordCount }}字</span>
             </div>
             <h3 class="post-card-title"><a href="{{ .RelPermalink }}" draggable="false">{{ .Title }}</a></h3>
           </div>
