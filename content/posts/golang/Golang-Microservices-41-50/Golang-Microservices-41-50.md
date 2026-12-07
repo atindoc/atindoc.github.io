@@ -136,3 +136,57 @@ cover:
 
 完成这里 `	grpcServer := grpcserver.NewServer()`  下面的 TODO 的代码。
 
+
+
+根据项目的架构，gRPC Handler 接受 gRPC Client 客户端PreviewTrip的请求，解析参数，并且返回响应。
+
+1. `gRPCHandler` 结构体
+
+   ```go 
+   type gRPCHandler struct {
+   	pb.UnimplementedTripServiceServer
+   
+   	service domain.TripService
+   }
+   ```
+
+   `service domain.TripService` ：一个结构体字段 ，用于保存Service 层的接口。有了这个字段，Handler 就可以通过 `h.service` 来调用Service 层提供的方法。
+
+2.  `NewGRPCHandler` 构造函数
+
+   ```go
+   func NewGRPCHandler(server *grpc.Server, service domain.TripService) *gRPCHandler {
+   	handler := &gRPCHandler{
+   		service: service,
+   	}
+   	pb.RegisterTripServiceServer(server, handler)
+   	return handler
+   }
+   ```
+
+   - 创建Handler 实例。
+
+   - 注册gRPC 服务：`pb.RegisterTripServiceServer(server, handler)` ，这行代码告诉 gRPC Server:
+
+     > 当客户端调用 TripService 中的 RPC 方法时，由这个 handler 负责处理。
+
+   - 返回Handler 的指针
+
+     `return Hanlder`  返回刚刚创建的Handler 的实例。
+
+3.  `PreviewTrip` 方法
+
+   ```go
+   func (h *gRPCHandler) PreviewTrip(context.Context, *pb.PreviewTripRequest) (*pb.PreviewTripResponse, error) {
+   	return nil, status.Errorf(codes.Unimplemented, "method PreviewTrip not Unimplemented")
+   }
+   ```
+
+   
+
+   
+
+## 44. Preview Trip Handler - Part #2
+
+
+
