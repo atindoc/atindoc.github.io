@@ -827,6 +827,11 @@ html[data-theme="dark"] .sidebar-card {
     margin: 1.05em 0;
 }
 
+/* 中文正文统一首行缩进两个字；引用、列表等嵌套段落保持原有对齐。 */
+.post-content > p {
+    text-indent: 2em;
+}
+
 .post-content a:not(.anchor) {
     color: var(--accent);
     text-decoration: none;
