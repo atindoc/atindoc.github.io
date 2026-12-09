@@ -7,6 +7,11 @@ hasCJKLanguage: true
 enableEmoji: true
 enableRobotsTXT: true
 
+# 收藏的 date 由本地时钟写入（精确到秒），而 GitHub Actions 的时钟可能比本机慢几十秒。
+# 默认 buildFuture=false 会把刚发布的内容当成“未来文章”从列表里剔除，
+# 表现就是：本地构建有、推送后线上迟迟不更新。这里放开，凡是已提交的内容都发布。
+buildFuture: true
+
 # 每页文章数
 pagination:
   pagerSize: 9
