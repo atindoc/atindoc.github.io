@@ -100,7 +100,14 @@
 
   window.addEventListener("pagehide", rememberScroll);
   document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") rememberScroll();
+    if (document.visibilityState === "hidden") {
+      rememberScroll();
+    } else {
+      // 回到标签页时丢弃内存缓存，下次导航重新走条件请求，
+      // 避免在发布后仍看到 5 分钟窗口内的旧页面。
+      cache.clear();
+      prefetched = Object.create(null);
+    }
   });
 
   function hooks() {
