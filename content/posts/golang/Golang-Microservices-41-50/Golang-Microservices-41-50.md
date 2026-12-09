@@ -192,3 +192,18 @@ cover:
 
 `pkg/types/typse.go :` 将 OSRM API 返回的 JSON 路线数据，转换成 gRPC 使用的Protobuf 数据结构。
 
+
+
+
+
+## 46. Why & What are Ride Fares
+
+1. User previews trip -> `EstimatePackagesPriceWithRoute(route) calculate prices based on route.
+
+2. Price are stored in DB with `GenerateTripFares`.
+
+3. With user create trip, they must reference a valid stored fare ID.
+
+4. This prevents price manipulation since the fare must exist and be valid.
+
+   
