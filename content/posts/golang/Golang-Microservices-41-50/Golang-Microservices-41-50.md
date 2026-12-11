@@ -207,3 +207,82 @@ cover:
 4. This prevents price manipulation since the fare must exist and be valid.
 
    
+
+## 47. Ride Pricing Estimation
+
+1. `types.go:` 
+
+     
+
+2. `func estimateFareRoute:` 
+
+- distance
+
+- time
+
+- car price
+
+  
+
+3.   Pricing Config,  在 `types.go` 中
+
+   ```go
+   type PricingConfig struct {
+   	pricePerkm       float64
+   	pricingPerMinute float64
+   }
+   ```
+
+   默认值：
+
+   ```go
+   func DefaultPricingConfig() *PricingConfig {
+   	return &PricingConfig{
+   		pricePerUnitOfDistance: 1.5,
+   		pricingPerMinute:       0.25,
+   	}
+   }
+   ```
+
+4.   增加了一个`TripRepository` 接口的功能：
+
+   `SavaRideFare`
+
+ 
+
+5.  **GenerateTripFares: **
+
+   ```go
+   func (s *service) GenerateTripFares(ctx context.Context, rideFares []*domain.RideFareModel, userID string) ([]*domain.RideFareModel, error) {
+       // 这里fares 用于保存的rideFares 列表
+   	fares := make([]*domain.RideFareModel, len(rideFares))
+   
+   	for i, f := range rideFares {
+   		id := primitive.NewObjectID() 
+   		fare := &domian.RideFareModel{  // 产生新的fare
+   			UserID:            userID,
+   			ID:                id,
+   			TotalPriceInCents: f.TotalPriceInCents,
+   			PackageSlug:       f.PackageSlug,
+   		}		// 调用s.repo 的SavaRideFare 方法
+   		if err := s.repo.SaveRideFare(ctx, fare); err != nil {
+   			return nil, fmt.Errorf("failed to save trip fare: %w", err)
+   		}
+   
+   		fares[i] = fare  // 保存
+   	}
+   
+   	return fares, nil
+   }
+   ```
+
+   
+
+
+
+## 48. Implementing the TripStart gRPC handler
+
+Create Trip -> Publish an Event -> "trip.event.created"  <- Driver Service -> Looking for a driver
+
+找到了 司机， 就同时通知 Driver 和 User.
+
