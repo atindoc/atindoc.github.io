@@ -93,6 +93,10 @@ Kubelets communicate with the *Control Plane* as well:
 
 
 
+
+
+## 52. Creating Deployment Files
+
 [Kubenetes Bases](https://kubernetes.io/docs/tutorials/kubernetes-basics/)
 
 ```yaml
@@ -117,5 +121,34 @@ spec:
         - containerPort: 80
 ```
 
+`  type: LoadBalancer:` determines how the Service is exposed.
 
+- "ClusterIP"
+- "ExternalName"
+- "LoadBalancer"
+- "NodePort"
+
+部署`driver-service-deployment.yaml` --->  `driver-service` 文件夹  ---> `main.go` 
+
+![image-20261213095419811](image-20261213095419811.png)
+
+这里第一次使用 `kubectl get service` 和 `kubectl get deployments` 无法查询到结果。
+
+![image-20261213100239233](image-20261213100239233.png)
+
+恭喜，Codex 获得了冠军！
+
+![image-20261213101108007](image-20261213101108007.png)
+
+你真是个天才！:+1:👍👍
+
+![image-20261213103314549](image-20261213103314549.png)
+
+芜湖，打印成功！
+
+学习如何添加一个新的Service.
+
+
+
+## 53. Doing our first production deployment
 
