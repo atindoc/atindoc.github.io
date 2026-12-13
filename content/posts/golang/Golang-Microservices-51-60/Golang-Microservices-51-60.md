@@ -152,3 +152,36 @@ spec:
 
 ## 53. Doing our first production deployment
 
+### Pre steps
+
+1. Create GCP Account and Project
+2. Add a billing (if required, not sure if free tier requires it)
+3. Enable Artifact Registry
+
+
+
+用`project-id` 代替 **{PROJECT_ID}**
+
+![image-20261213130451813](image-20261213130451813.png)
+
+**注意：**
+
+- 这里up 使用的Google Cloud, 我这里没有google, 所以我使用的是阿里云。
+
+把`api-gateway` 推送到阿里云ACR：
+
+- 确认控制台已经创建了`api-gateway` 仓库。然后运行下面的命令。
+
+  ````bash
+  ACR_HOST='crpi-hdazzlqpgqk6ks0r.cn-shanghai.personal.cr.aliyuncs.com'
+  ACR_NAMESPACE='ride-sharing-tjk'
+  IMAGE="$ACR_HOST/$ACR_NAMESPACE/trip-service:v0.1.0"
+  
+  sudo docker build --platform linux/amd64 \
+    -f infra/production/docker/trip-service.Dockerfile \
+    -t "$IMAGE" .
+  
+  sudo docker push "$IMAGE"
+  ````
+
+  push `trip-service`  只要更改`api-gateway` 就可以。
