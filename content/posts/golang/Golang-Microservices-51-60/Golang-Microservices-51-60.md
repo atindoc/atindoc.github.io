@@ -224,6 +224,24 @@ spec:
 
 ## 58. Introduction to Async communication
 
-
-
 > "Instead of direct communication, let's use a **highly available middleman** where we can send message and it handles how to deliver them, to the right destination."
+
+
+
+### RabbitMQ
+
+- **Message broker: ** ---> Accepts and foward messages.
+- **Prodecer: ** ---> A program that send message
+- **Consumer:** ---> A program that consumes messages
+- **Messages.**
+
+- **Queue:** Strorage for message, it's like a buffer.
+
+
+
+So a **producer** sends **messages** to **queues** and **consumers** read from them.
+
+
+
+Trip Service  --> Queue  <-- Driver Service
+
