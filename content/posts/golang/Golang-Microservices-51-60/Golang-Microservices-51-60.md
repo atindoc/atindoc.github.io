@@ -245,3 +245,17 @@ So a **producer** sends **messages** to **queues** and **consumers** read from t
 
 Trip Service  --> Queue  <-- Driver Service
 
+
+
+## 59. Setting up RabbitMQ
+
+1. 安装RabbitMQ
+
+   ````bash
+   # latest RabbitMQ 4.x
+   docker run -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:4-management
+   ````
+
+<center><font color = "blue">docker 安装RabbitMQ</font></center>
+
+2. 建立`rabbitmq-deployment.yaml` 文件
