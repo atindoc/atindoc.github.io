@@ -136,7 +136,7 @@ spec:
 
 ![image-20261213100239233](image-20261213100239233.png)
 
-恭喜，Codex 获得了冠军！
+恭喜，Codex 获得了MVP! 我就是个躺赢狗，纯轮椅选手。
 
 ![image-20261213101108007](image-20261213101108007.png)
 
@@ -185,3 +185,35 @@ spec:
   ````
 
   push `trip-service`  只要更改`api-gateway` 就可以。
+
+​	
+
+​	[Vercel: Your complete platform for the web]()
+
+
+
+## 54. Boostrapping the Service
+
+1. CV 大法
+
+   ![image-20261213191433222](image-20261213191433222.png)
+
+   去掉这里的`trip-service` 
+
+2.  **proto folder：**
+
+    
+
+3.  创建`grpc_handler.go` 和 `service.go` 
+
+4. 
+
+5.  
+
+6.   
+
+7.  
+
+8.  
+
+9. 
