@@ -259,3 +259,32 @@ Trip Service  --> Queue  <-- Driver Service
 <center><font color = "blue">docker 安装RabbitMQ</font></center>
 
 2. 建立`rabbitmq-deployment.yaml` 文件
+
+3. 编辑Tiltfile 文件, secrets.yaml （.gitnore）
+
+   Kubernetes 拓展 （可以补全secret的内容）
+
+   - [x] 登陆rabbitmq
+
+     ![image-20261215094000790](image-20261215094000790.png)
+
+   <center><font color = "brown">感谢GPT，你又是MVP!</font></center>
+
+   ![image-20261215094932723](image-20261215094932723.png)
+
+   <center><font color = "green"> kubectl get services 得到rabbitmq<font><center>
+
+## 60. Connecting to RabbitMQ
+
+在`main.go` 中，加入**RabbitMQ：**
+
+````go
+	// RabbitMQ connection
+	conn, err := amqp.Dial(env.GetString("RabbitMQ_URI", "amqp://guest:guest@rabbitmq:5672/"))
+	if err != nil {
+		log.Fatal("failed to connect to rabbitmq")
+		return
+	}
+	defer conn.Close()
+````
+
