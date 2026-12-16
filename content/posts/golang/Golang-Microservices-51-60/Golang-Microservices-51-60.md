@@ -288,3 +288,34 @@ Trip Service  --> Queue  <-- Driver Service
 	defer conn.Close()
 ````
 
+
+
+### 小插曲
+
+修复代码之前的bug, GPT 才是MVP！
+
+![image-20261215163310329](image-20261215163310329.png)
+
+<center><font color = "grey">终于全亮了，好耶！😆</font></center>
+
+继续。
+
+在`shared` 文件夹下新建`message` 文件夹，保存文件的信息，建立了`rabbitmq.go` 。
+
+**Q：** 什么是uri？为什么要用uri？
+
+贴一个知乎链接： [URL与URI，有联系有区别？](https://zhuanlan.zhihu.com/p/38120321)
+
+uri 的全称是**Uniform Resource Identifier（统一资源标识符**）
+
+![img](data:image/svg+xml;charset=utf-8,%3Csvg%20font-family%3D%22-apple-system-body%2C%20ui-sans-serif%2C%20-apple-system%2C%20system-ui%2C%20Segoe%20UI%2C%20Helvetica%2C%20Apple%20Color%20Emoji%2C%20Arial%2C%20sans-serif%2C%20Segoe%20UI%20Emoji%2C%20Segoe%20UI%20Symbol%22%20font-weight%3D%22400%22%20data-d-component%3D%22svg%22%20fill%3D%22currentColor%22%20style%3D%22color%3Argb(13%2C%2013%2C%2013)%22%20viewBox%3D%220%200%20340%20206%22%20width%3D%22100%25%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Crect%20x%3D%224%22%20y%3D%2280%22%20width%3D%22332%22%20height%3D%2238%22%20rx%3D%226%22%20fill%3D%22currentColor%22%20fill-opacity%3D%22.045%22%2F%3E%3Ctext%20x%3D%2211%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23568FC0%22%3Eamqp%3A%2F%2F%3C%2Ftext%3E%3Ctext%20x%3D%2278%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23469D83%22%3Eguest%3C%2Ftext%3E%3Ctext%20x%3D%22124%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23888888%22%3E%3A%3C%2Ftext%3E%3Ctext%20x%3D%22133%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23C58C49%22%3Eguest%3C%2Ftext%3E%3Ctext%20x%3D%22179%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23888888%22%3E%40%3C%2Ftext%3E%3Ctext%20x%3D%22189%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%239B80C3%22%3Erabbitmq%3C%2Ftext%3E%3Ctext%20x%3D%22262%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23888888%22%3E%3A%3C%2Ftext%3E%3Ctext%20x%3D%22271%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23C26D79%22%3E5672%3C%2Ftext%3E%3Ctext%20x%3D%22311%22%20y%3D%22104%22%20font-size%3D%2214%22%20font-weight%3D%22600%22%20font-family%3D%22monospace%22%20fill%3D%22%23888888%22%3E%2F%3C%2Ftext%3E%3Cpath%20d%3D%22M36%2080%20V44%22%20fill%3D%22none%22%20stroke%3D%22%23568FC0%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2280%22%20r%3D%222.5%22%20fill%3D%22%23568FC0%22%2F%3E%3Ctext%20x%3D%2236%22%20y%3D%2236%22%20text-anchor%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%23568FC0%22%3E%E9%80%9A%E4%BF%A1%E5%8D%8F%E8%AE%AE%3C%2Ftext%3E%3Cpath%20d%3D%22M99%20118%20V160%22%20fill%3D%22none%22%20stroke%3D%22%23469D83%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%2299%22%20cy%3D%22118%22%20r%3D%222.5%22%20fill%3D%22%23469D83%22%2F%3E%3Ctext%20x%3D%2299%22%20y%3D%22176%22%20text-anchor%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%23469D83%22%3E%E7%94%A8%E6%88%B7%E5%90%8D%3C%2Ftext%3E%3Cpath%20d%3D%22M154%2080%20V44%22%20fill%3D%22none%22%20stroke%3D%22%23C58C49%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22154%22%20cy%3D%2280%22%20r%3D%222.5%22%20fill%3D%22%23C58C49%22%2F%3E%3Ctext%20x%3D%22154%22%20y%3D%2236%22%20text-anchor%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%23C58C49%22%3E%E5%AF%86%E7%A0%81%3C%2Ftext%3E%3Cpath%20d%3D%22M225%20118%20V160%22%20fill%3D%22none%22%20stroke%3D%22%239B80C3%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22225%22%20cy%3D%22118%22%20r%3D%222.5%22%20fill%3D%22%239B80C3%22%2F%3E%3Ctext%20x%3D%22225%22%20y%3D%22176%22%20text-anchor%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%239B80C3%22%3E%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%9C%B0%E5%9D%80%3C%2Ftext%3E%3Cpath%20d%3D%22M289%2080%20V44%22%20fill%3D%22none%22%20stroke%3D%22%23C26D79%22%20stroke-width%3D%221.2%22%2F%3E%3Ccircle%20cx%3D%22289%22%20cy%3D%2280%22%20r%3D%222.5%22%20fill%3D%22%23C26D79%22%2F%3E%3Ctext%20x%3D%22289%22%20y%3D%2236%22%20text-anchor%3D%22middle%22%20font-size%3D%2212%22%20fill%3D%22%23C26D79%22%3E%E7%AB%AF%E5%8F%A3%E5%8F%B7%3C%2Ftext%3E%3Ctext%20x%3D%22170%22%20y%3D%22200%22%20font-size%3D%2211%22%20fill%3D%22currentColor%22%20opacity%3D%22.6%22%20text-anchor%3D%22middle%22%3E%E6%9C%AB%E5%B0%BE%E8%B7%AF%E5%BE%84%E7%94%A8%E4%BA%8E%E6%8C%87%E5%AE%9A%20Virtual%20Host%EF%BC%88%E8%99%9A%E6%8B%9F%E4%B8%BB%E6%9C%BA%EF%BC%89%3C%2Ftext%3E%3C%2Fsvg%3E)
+
+
+
+Ok, 编写完所有的代码。流程图如下：![image-20261216081853486](image-20261216081853486.png)
+
+So easy！
+
+tilt up ，得到RabbitMQ启动信息：
+
+![image-20261216082139325](image-20261216082139325.png)
