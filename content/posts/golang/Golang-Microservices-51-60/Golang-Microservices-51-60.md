@@ -272,7 +272,7 @@ Trip Service  --> Queue  <-- Driver Service
 
    ![image-20261215094932723](image-20261215094932723.png)
 
-   <center><font color = "green"> kubectl get services 得到rabbitmq<font><center>
+   <center><font color = "green"> kubectl get services 得到rabbitmq</font></center>
 
 ## 60. Connecting to RabbitMQ
 

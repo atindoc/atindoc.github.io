@@ -39,7 +39,9 @@ jobs:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
           HUGO_ENVIRONMENT: production
         run: |
+          python3 scripts/typora_captions.py "$RUNNER_TEMP/content"
           hugo \
+            --contentDir "$RUNNER_TEMP/content" \
             --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
 
