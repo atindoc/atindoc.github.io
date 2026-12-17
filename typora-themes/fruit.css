@@ -1,5 +1,5 @@
 /**
- * Blog Pop — Typora theme
+ * Fruit — Typora theme
  *
  * 复刻 Blog Pop 工作台「最近文章」展开预览（.recent-preview / .preview-body）：
  * 奶油纸底、加粗黑字、白底粗黑边代码、蓝色引用条。
@@ -381,17 +381,19 @@ body,
     linear-gradient(
       182deg,
       transparent 0 45%,
-      rgba(254, 202, 87, 0.18) 47% 89%,
+      var(--bp-heading-marker-shadow) 47% 89%,
       transparent 91%
     );
 }
 
 #write h1 {
   --bp-heading-marker: rgba(254, 202, 87, 0.5);
+  --bp-heading-marker-shadow: rgba(254, 202, 87, 0.18);
 }
 
 #write h2 {
-  --bp-heading-marker: rgba(216, 233, 111, 0.5);
+  --bp-heading-marker: rgba(148, 73, 211, 0.5);
+  --bp-heading-marker-shadow: rgba(148, 73, 211, 0.18);
 }
 
 #write h3 {
@@ -415,7 +417,7 @@ body,
 #write h6 {
   --bp-heading-brush: linear-gradient(
     to top,
-    rgba(255, 159, 243, 0.35) 0 38%,
+    rgba(255, 135, 32, 0.52) 0 38%,
     transparent 38%
   );
 }
@@ -920,12 +922,11 @@ body,
 }
 
 /* ---------- 任务列表 ---------- */
-/* 完整接管原生 checkbox，避免系统控件与 Typora 的伪元素叠成两个方框。 */
+/* 沿用 Typora 的绝对定位，避免复选框在正文段落前独占一行。 */
 #write li.md-task-list-item > input[type="checkbox"] {
   display: inline-block;
   -webkit-appearance: none;
   appearance: none;
-  position: relative;
   box-sizing: border-box;
   width: 14px !important;
   height: 14px !important;
