@@ -5872,6 +5872,38 @@ html[data-theme="dark"] .post-toc-body a.toc-clicked {
     overflow-wrap: anywhere;
 }
 
+/* Hugo 的任务框可能直接位于 li 内，也可能包在首段中。 */
+.post-content li:has(> input[type="checkbox"]:first-child, > p:first-child > input[type="checkbox"]:first-child) {
+    list-style: none;
+}
+
+.post-content li input[type="checkbox"]:disabled {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    width: 0.95em;
+    height: 0.95em;
+    font-size: inherit;
+    vertical-align: -0.1em;
+    border: 2px solid var(--secondary);
+    border-radius: 0.2em;
+    opacity: 1;
+}
+
+.post-content li input[type="checkbox"]:disabled:checked {
+    background: #16834f;
+    border-color: #16834f;
+}
+
+.post-content li input[type="checkbox"]:disabled:checked::after {
+    content: "";
+    width: 0.28em;
+    height: 0.52em;
+    border: solid white;
+    border-width: 0 0.12em 0.12em 0;
+    transform: translateY(-0.05em) rotate(45deg);
+}
+
 /* 列表项以代码块开头时，原生列表标记会去对齐代码块之后第一个行内盒
    （也就是后面的说明段落），看起来像是标在了段落旁边。这里关闭原生
    标记，改用绝对定位的 ::before 把序号/圆点放回列表项顶部。 */

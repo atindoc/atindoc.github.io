@@ -4,6 +4,12 @@ from scripts.typora_captions import convert
 
 
 class TyporaTest(unittest.TestCase):
+    def test_tasks(self):
+        self.assertEqual(convert("- [] todo\n   - [x] done\n- [ ] **next **"),
+                         "- [ ] todo\n   - [x] done\n- [ ] **next**")
+        for source in ["- [](url)", "```md\n- [] example\n```", "    - [] code"]:
+            self.assertEqual(convert(source), source)
+
     def test_labels(self):
         self.assertEqual(convert("**Pod: **\n- **Message broker: ** --->"),
                          "**Pod:**\n- **Message broker:** --->")

@@ -53,8 +53,10 @@ def convert(markdown):
             # Keep caption text out of Hugo's shortcode syntax.
             encoded = base64.b64encode(caption.strip().encode()).decode()
             lines[i] = f'{indent}{{{{< caption "{encoded}" "{color or "inherit"}" >}}}}\n'
-        elif "**" in line and not line.startswith(("    ", "\t")):
-            lines[i] = INLINE.sub(normalize_bold, line)
+        elif not line.startswith(("    ", "\t")):
+            if "[]" in line:
+                line = re.sub(r"^( {0,3}[-+*][ \t]+)\[\](?=\s|$)", r"\1[ ]", line)
+            lines[i] = INLINE.sub(normalize_bold, line) if "**" in line else line
     return "".join(lines)
 
 
@@ -62,5 +64,5 @@ if __name__ == "__main__":
     target = shutil.copytree("content", Path(sys.argv[1]))
     for path in target.rglob("*.md"):
         source = path.read_text(encoding="utf-8")
-        if "<center>" in source.lower() or "**" in source:
+        if "<center>" in source.lower() or "**" in source or "[]" in source:
             path.write_text(convert(source), encoding="utf-8")
