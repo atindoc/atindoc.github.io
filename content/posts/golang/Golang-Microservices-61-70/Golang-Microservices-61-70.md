@@ -172,7 +172,25 @@ go func() {
 
 ## 69. JSON Message Sending & Consuming
 
+DriverService 需要使用TripModel， 然而TripModel 是在internal/domain下面的，这里有两个解决方案：
+
+- TripModel 放到shared/types 里面
+- 使用ToProto()
 
 
 
+这节课有点复杂，我们先略过。目前driver-service 有bug，等待修复后点击查看json.
 
+
+
+## 70. Finding a Suitable Driver
+
+We are going to find a driver.
+
+Golang 中的 +v 和 v, 其中 +v 可以打印结构体的字段名字 
+
+
+
+![](image-20261218111648244.png)
+
+<center><font color = "purple">流程图如图</font></center>
