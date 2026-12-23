@@ -33,5 +33,9 @@ links:
   - name: "pketh"
     url: "https://pketh.org/"
     avatar: "/img/links/pketh-org.ico"
-    description: ""
+    description: ""	
+  - name: "Sonder"
+    url: "https://hodaru.com"
+    avatar: "/img/links/Sonder.png"
+    description: "ねぇ、あなたは何色になりたい？"
 ---
